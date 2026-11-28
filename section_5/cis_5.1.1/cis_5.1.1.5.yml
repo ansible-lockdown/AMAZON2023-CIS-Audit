@@ -26,7 +26,7 @@ file:
       workstation: NA
       CIS_ID:
       - 5.1.1.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-2
       - AU-7
       - AU-12

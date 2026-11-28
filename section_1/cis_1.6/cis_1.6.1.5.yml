@@ -16,7 +16,7 @@ command:
       workstation: NA
       CIS_ID:
       - 1.6.1.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - SI-6
   selinux_config_enforcing:
@@ -30,7 +30,7 @@ command:
       workstation: NA
       CIS_ID:
       - 1.6.1.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - SI-6
       {{ end }}

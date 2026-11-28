@@ -5,7 +5,7 @@
 file:
   sshd_config_hostauth:
     title: 4.2.8 | Ensure SSH HostbasedAuthentication is disabled
-    path: /etc/ssh/sshd_config
+    path: {{ .Vars.amzn2023cis_sshd_config_file }}
     exists: true
     contents:
     - 'HostbasedAuthentication no'
@@ -15,7 +15,7 @@ file:
       workstation: NA
       CIS_ID:
       - 4.2.8
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6

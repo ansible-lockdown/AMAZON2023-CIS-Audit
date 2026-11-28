@@ -13,7 +13,7 @@ command:
       workstation: NA
       CIS_ID:
       - 4.2.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - MP-2
   /etc/ssh/ssh_private_key_group:
@@ -26,7 +26,7 @@ command:
       workstation: NA
       CIS_ID:
       - 4.2.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - MP-2
   /etc/ssh/ssh_private_key_perms:
@@ -39,7 +39,7 @@ command:
       workstation: NA
       CIS_ID:
       - 4.2.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - MP-2
   {{ end }}

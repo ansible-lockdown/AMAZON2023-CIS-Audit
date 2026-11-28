@@ -6,20 +6,22 @@
 command:
   unowned:
     title: 6.1.12 | Ensure no unowned or ungrouped files or directories exist
-    exec: "df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nouser -nogroup"
-    exit-status:
-      or:
-      - 0
-      - 123
+    exec: |
+      findmnt -Dkerno fstype,target | awk '($1 !~ /^[[:space:]]*(nfs|proc|cifs|smb|vfat|iso9660|efivarfs|selinuxfs|ncpfs)/ && $2 !~ /^(\/run|\/tmp|\/var\/tmp)(\/|$)/){print $2}' | while IFS= read -r l_mount; do
+        find "$l_mount" -xdev \( ! -path "/run/user/*" -a ! -path "/proc/*" -a ! -path "*/containerd/*" -a ! -path "*/kubelet/pods/*" \) \( -nouser -o -nogroup \) -printf 'FAIL: %u %g %p\n' 2>/dev/null
+      done
+      echo "scan_done"
+    exit-status: 0
     stdout:
-    - '!/./'
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
     timeout: {{ .Vars.timeout_ms }}
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 6.1.12
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - MP-2
     {{ end }}

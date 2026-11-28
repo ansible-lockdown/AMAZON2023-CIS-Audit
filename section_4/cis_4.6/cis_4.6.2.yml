@@ -15,7 +15,7 @@ command:
       workstation: NA
       CIS_ID:
       - 4.6.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-2
       - AC-3
       - AC-5
@@ -32,7 +32,7 @@ command:
       workstation: NA
       CIS_ID:
       - 4.6.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-2
       - AC-3
       - AC-5

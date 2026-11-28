@@ -16,7 +16,7 @@ file:
       workstation: NA
       CIS_ID:
       - 4.4.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6
@@ -34,7 +34,7 @@ file:
       workstation: NA
       CIS_ID:
       - 4.4.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6

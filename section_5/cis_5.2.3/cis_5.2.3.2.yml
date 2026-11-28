@@ -4,17 +4,17 @@
 command:
   auditd_sudo_scope_cnf:
     title: 5.2.3.2 | Ensure actions as another user are always logged | conf_check
-    exec: grep user_emu /etc/audit/rules.d/*.rules
+    exec: grep -h user_emu /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '-a always,exit -F arch=b64 -C euid!=uid -F auid!=unset -S execve -k user_emulation'
-    - '-a always,exit -F arch=b32 -C euid!=uid -F auid!=unset -S execve -k user_emulation'
+    - '/^\s*-a always,exit -F arch=b64 -C euid!=uid -F auid!=unset -S execve -k user_emulation/'
+    - '/^\s*-a always,exit -F arch=b32 -C euid!=uid -F auid!=unset -S execve -k user_emulation/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.3.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
   auditd_sudo_scope_live:
     title: 5.2.3.2 | Ensure actions as another user are always logged | running
@@ -28,6 +28,6 @@ command:
       workstation: NA
       CIS_ID:
       - 5.2.3.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
 {{ end }}

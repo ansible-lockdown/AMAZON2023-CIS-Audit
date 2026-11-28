@@ -11,6 +11,6 @@ package:
       workstation: NA
       CIS_ID:
       - 2.2.1
-      NISTSP800-53-R5: CM-7
+      NIST800-53R5: CM-7
   {{ end }}
 {{ end }}

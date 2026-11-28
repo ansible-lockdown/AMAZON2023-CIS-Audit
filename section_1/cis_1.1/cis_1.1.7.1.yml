@@ -12,6 +12,6 @@ mount:
       workstation: NA
       CIS_ID:
       - 1.1.7.1
-      NISTSP800-53-R5: CM-6
+      NIST800-53R5: CM-6
   {{ end }}
 {{ end }}

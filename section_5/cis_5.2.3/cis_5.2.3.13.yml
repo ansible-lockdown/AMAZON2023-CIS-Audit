@@ -4,17 +4,17 @@
 command:
   auditd_delete_cnf:
     title: 5.2.3.13 | Ensure file deletion events by users are collected | conf check
-    exec: grep delete /etc/audit/rules.d/*.rules
+    exec: grep -h delete /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/-a always,exit -F arch=b64 -S [a-z0-9_,]*(unlink|unlinkat|rename|renameat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)delete/'
-    - '/-a always,exit -F arch=b32 -S [a-z0-9_,]*(unlink|unlinkat|rename|renameat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)delete/'
+    - '/^\s*-a always,exit -F arch=b64 -S [a-z0-9_,]*(unlink|unlinkat|rename|renameat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)delete/'
+    - '/^\s*-a always,exit -F arch=b32 -S [a-z0-9_,]*(unlink|unlinkat|rename|renameat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)delete/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.3.13
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-12
       - SC-7
   auditd_delete_live:
@@ -29,7 +29,7 @@ command:
       workstation: NA
       CIS_ID:
       - 5.2.3.13
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-12
       - SC-7
 {{ end }}

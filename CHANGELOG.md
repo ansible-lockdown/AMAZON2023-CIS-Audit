@@ -1,5 +1,47 @@
 # Amazon 2023 CIS Audit - 26th June 2023
 
+## CIS Benchmark 1.0.0
+## 1.3.2 based on v1.0.0
+
+- run_audit.sh: syver default, minimum version 0.16.0
+- README: syver requirements and links, contributing section
+- CONTRIBUTING.md replaces CONTRIBUTING.rst
+- meta: NIST800-53R5 key
+- 1.1.3.x-1.1.7.x: mount option tests skipped when the partition is absent
+- 1.1.1.x, 1.1.9, 3.1.2-3.1.5: install /bin/true or /bin/false accepted
+- 1.2.4: repo file test skipped unless amzn2023cis_enable_repogpg
+- 1.3.2: commented AIDE cron lines ignored
+- 1.4.1: all grub2 files checked, EFI options checked separately
+- 1.6.1.2: BLS kernel arguments checked with grubby
+- 1.7.1-1.7.3: banner negations are regexes, escape sequences checked
+- 2.2.8: httpd, nginx and nginx-plus each gated on their own variable
+- 2.2.15: skipped on mail servers
+- 4.2.x: sshd tests read amzn2023cis_sshd_config_file
+- 4.2.3: key file globs quoted
+- 4.2.16, 4.2.18, 4.2.20: MaxAuthTries, MaxSessions and ClientAlive anchored
+- 4.3.3, 5.2.3.3: sudo log path from the role
+- 4.3.4: commented !authenticate ignored
+- 4.3.5: timestamp_timeout checked in every sudoers file
+- 4.5.1: minlen and minclass anchored
+- 4.5.3: remember 5 and above accepted
+- 4.6.1.5: future change dates checked per account
+- 4.6.3: TMOUT checked in every profile file
+- 4.6.5: symbolic umask accepted
+- 5.1.1.4: rsyslog.d drop-ins checked
+- 5.1.1.7, 5.1.2.1.x: skipped on log servers, module() syntax checked
+- 5.1.2.1.2: certificate regexes closed
+- 5.1.2.5: journald forward test typed
+- 5.2.3.x: commented rules no longer pass
+- 5.2.3.20: -e 2 matched exactly
+- 5.2.4.1-5.2.4.4: whole audit log directory checked
+- 5.2.4.8-5.2.4.10: each audit tool checked
+- 6.1.1-6.1.9: typed file tests, shadow files mode 0000
+- 6.1.12: unowned or ungrouped files found
+- 6.1.13: SUID and SGID files reviewed against rpm
+- 6.2.4-6.2.7: duplicates sorted before the check
+- 6.2.10: interactive user homes only
+- 6.2.11: dot file access checked when the role manages it
+
 ## 1.3.1 based on v1.0.0
 
 - 5.1.3: lastlog typo fixed, lastlog/wtmp/btmp checked against benchmark modes

@@ -8,7 +8,7 @@ command:
     exit-status: 0
     exec: "modprobe -n -v rds | grep -E '(rds|install)'"
     stdout:
-    - install /bin/true
+    - '/install /bin/(true|false)/'
     meta:
       server: 2
       workstation: NA
@@ -24,6 +24,6 @@ file:
       server: 2
       workstation: NA
       CIS_ID: 3.1.4
-      NISTSP800-53-R5: CM-7
+      NIST800-53R5: CM-7
   {{ end }}
 {{ end }}

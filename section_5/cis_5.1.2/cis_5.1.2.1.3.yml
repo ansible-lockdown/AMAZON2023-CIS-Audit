@@ -5,6 +5,7 @@
 service:
   systemd-journal-upload.service:
     title: 5.1.2.1.3 | Ensure systemd-journal-remote is enabled
+    skip: {{ .Vars.amzn2023cis_system_is_log_server }}
     running: true
     enabled: true
     meta:
@@ -12,7 +13,7 @@ service:
       workstation: NA
       CIS_ID:
       - 5.1.2.1.3
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-2
       - AU-12
       - SI-5

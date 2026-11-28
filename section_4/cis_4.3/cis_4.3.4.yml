@@ -8,26 +8,28 @@ file:
     path: /etc/sudoers
     exists: true
     contents:
-    - '!/!authenticate/'
+    - '!/^[^#]*!authenticate/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.3.4
-      NISTSP800-53-R5: AC-6
+      NIST800-53R5: AC-6
 command:
   sudoers_reauth_d:
     title: 4.3.4 | Ensure re-authentication for privilege escalation is not disabled globally | sudoers.d
-    exec: "grep authenticate /etc/sudoers.d/*"
+    exec: "grep -rs -- '^[^#].*!authenticate' /etc/sudoers.d/"
     exit-status:
-      lt: 3
+      or:
+      - 0
+      - 1
     stdout:
-    - '!/!authenticate/'
+    - '!/./'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.3.4
-      NISTSP800-53-R5: AC-6
+      NIST800-53R5: AC-6
   {{ end }}
 {{ end }}

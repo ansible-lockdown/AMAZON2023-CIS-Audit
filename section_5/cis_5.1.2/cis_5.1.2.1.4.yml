@@ -1,11 +1,11 @@
 ---
 
-{{ if not .Vars.amzn2023cis_system_is_log_server }}
-  {{ if .Vars.amzn2023cis_level_1 }}
-    {{ if .Vars.amzn2023cis_rule_5_1_2_1_4 }}
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_5_1_2_1_4 }}
 service:
   systemd-journal-remote.socket:
     title: 5.1.2.1.4 | Ensure journald is not configured to receive logs from a remote client
+    skip: {{ .Vars.amzn2023cis_system_is_log_server }}
     running: false
     enabled: false
     meta:
@@ -13,7 +13,7 @@ service:
       workstation: NA
       CIS_ID:
       - 5.1.2.1.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
       - AU-12
       - SI-5
@@ -21,6 +21,7 @@ service:
 command:
   journald_socket_masked:
     title: 5.1.2.1.4 | Ensure journald is not configured to receive logs from a remote client
+    skip: {{ .Vars.amzn2023cis_system_is_log_server }}
     exec: systemctl is-enabled systemd-journal-remote.socket
     exit-status: 1
     stdout:
@@ -30,11 +31,10 @@ command:
       workstation: NA
       CIS_ID:
       - 5.1.2.1.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
       - AU-12
       - SI-5
       - CM-7
-    {{ end }}
   {{ end }}
 {{ end }}

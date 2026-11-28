@@ -11,7 +11,7 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 1.5.1
-      NISTSP800-53-R5: CM-6
+      NIST800-53R5: CM-6
 command:
   aslr_enabled_2:
     title: 1.5.1 | Ensure address space layout randomization (ASLR) is enabled | sysctl_configured
@@ -24,6 +24,6 @@ command:
       workstation: NA
       CIS_ID:
       - 1.5.1
-      NISTSP800-53-R5: CM-6
+      NIST800-53R5: CM-6
   {{ end }}
 {{ end }}

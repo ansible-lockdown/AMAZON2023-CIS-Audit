@@ -5,16 +5,19 @@
 command:
   passwd_chg_past:
     title: 4.6.1.5 | Ensure all users last password change date is in the past
-    exec: 'for usr in `cut -d: -f1 /etc/shadow`; do [ "$(date --date="$(chage --list $usr | grep "^Last password change" | cut -d: -f2)" +%s)" -gt "$(date "+%s")" ] && echo "Failed" ; done'
-    exit-status: 1
+    exec: |
+      awk -F: -v l_today="$(( $(date +%s) / 86400 ))" '($2~/^\$.+\$/ && $3 > l_today) {print "FAIL: " $1 " last password change is " $3 - l_today " day(s) in the future"}' /etc/shadow
+      echo "scan_done"
+    exit-status: 0
     stdout:
-    - '!Failed'
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.6.1.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - IA-5
   {{ end }}
 {{ end }}

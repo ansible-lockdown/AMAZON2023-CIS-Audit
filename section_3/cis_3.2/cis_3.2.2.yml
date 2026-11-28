@@ -12,7 +12,7 @@ kernel-param:
         workstation: NA
         CIS_ID:
         - 3.2.2
-        NISTSP800-53-R5:
+        NIST800-53R5:
         - CM-1
         - CM-2
         - CM-6
@@ -26,7 +26,7 @@ kernel-param:
         workstation: NA
         CIS_ID:
         - 3.2.2
-        NISTSP800-53-R5:
+        NIST800-53R5:
         - CM-1
         - CM-2
         - CM-6

@@ -14,7 +14,7 @@ file:
       workstation: NA
       CIS_ID:
       - 3.4.1.2
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
 service:
   firewalld:
     title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | firewalld service stopped
@@ -25,7 +25,7 @@ service:
       workstation: NA
       CIS_ID:
       - 3.4.1.2
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
   nftables:
     title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | nftables running
     enabled: true
@@ -35,7 +35,7 @@ service:
       workstation: NA
       CIS_ID:
       - 3.4.1.2
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
   {{ end }}
   {{ if eq .Vars.amzn2023cis_firewall "firewalld" }}
 file:
@@ -49,7 +49,7 @@ file:
       workstation: NA
       CIS_ID:
       - 3.4.1.2
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
 service:
   firewalld:
     title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | firewalld running and enabled
@@ -60,7 +60,7 @@ service:
       workstation: NA
       CIS_ID:
       - 3.4.1.2
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
   nftables:
     title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | nftables stopped
     enabled: false
@@ -70,7 +70,7 @@ service:
       workstation: NA
       CIS_ID:
       - 3.4.1.2
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
   {{ end }}
 {{ end }}
 {{ end }}

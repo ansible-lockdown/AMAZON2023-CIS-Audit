@@ -5,17 +5,17 @@
 file:
   sshd_config_maxauthtries:
     title: 4.2.16 | Ensure SSH MaxAuthTries is set to 4 or less
-    path: /etc/ssh/sshd_config
+    path: {{ .Vars.amzn2023cis_sshd_config_file }}
     exists: true
     contents:
-    - '/MaxAuthTries [1-4]/'
-    - '!/MaxAuthTries (0|[5-9])/'
+    - '/(?i)^\s*maxauthtries\s+[1-4]\s*$/'
+    - '!/(?i)^\s*maxauthtries\s+([5-9]|[1-9][0-9]+)\s*$/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.2.16
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
   {{ end }}
 {{ end }}

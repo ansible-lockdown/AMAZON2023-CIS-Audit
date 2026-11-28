@@ -14,7 +14,7 @@ mount:
       workstation: NA
       CIS_ID:
       - 1.1.2.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-7
       - AC-3
       - MP-2

@@ -12,7 +12,7 @@ package:
       workstation: NA
       CIS_ID:
       - 2.2.2
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
     {{ end }}
   {{ end }}
 {{ end }}

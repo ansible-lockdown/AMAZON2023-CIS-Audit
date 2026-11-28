@@ -4,21 +4,21 @@
 command:
   auditd_perms_cnf:
     title: 5.2.3.9 | Ensure discretionary access control permission modification events are collected | conf check
-    exec: grep perm_mod /etc/audit/rules.d/*.rules
+    exec: grep -h perm_mod /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/-a always,exit -F arch=b64 -S [a-z0-9_,]*(chmod|fchmod|fchmodat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
-    - '/-a always,exit -F arch=b32 -S [a-z0-9_,]*(chmod|fchmod|fchmodat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
-    - '/-a always,exit -F arch=b64 -S [a-z0-9_,]*(chown|fchown|lchown|fchownat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
-    - '/-a always,exit -F arch=b32 -S [a-z0-9_,]*(chown|fchown|lchown|fchownat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
-    - '/-a always,exit -F arch=b64 -S [a-z0-9_,]*(setxattr|lsetxattr|fsetxattr|removexattr|lremovexattr|fremovexattr)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
-    - '/-a always,exit -F arch=b32 -S [a-z0-9_,]*(setxattr|lsetxattr|fsetxattr|removexattr|lremovexattr|fremovexattr)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
+    - '/^\s*-a always,exit -F arch=b64 -S [a-z0-9_,]*(chmod|fchmod|fchmodat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
+    - '/^\s*-a always,exit -F arch=b32 -S [a-z0-9_,]*(chmod|fchmod|fchmodat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
+    - '/^\s*-a always,exit -F arch=b64 -S [a-z0-9_,]*(chown|fchown|lchown|fchownat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
+    - '/^\s*-a always,exit -F arch=b32 -S [a-z0-9_,]*(chown|fchown|lchown|fchownat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
+    - '/^\s*-a always,exit -F arch=b64 -S [a-z0-9_,]*(setxattr|lsetxattr|fsetxattr|removexattr|lremovexattr|fremovexattr)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
+    - '/^\s*-a always,exit -F arch=b32 -S [a-z0-9_,]*(setxattr|lsetxattr|fsetxattr|removexattr|lremovexattr|fremovexattr)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.3.9
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
       - CM-6
   auditd_perms_live:
@@ -37,7 +37,7 @@ command:
       workstation: NA
       CIS_ID:
       - 5.2.3.9
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
       - CM-6
 {{ end }}

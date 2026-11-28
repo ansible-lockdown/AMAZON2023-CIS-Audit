@@ -8,13 +8,13 @@ command:
     exit-status: 0
     exec: "modprobe -n -v usb-storage | grep -E '(usb-storage|install)'"
     stdout:
-    - install /bin/true
+    - '/install /bin/(true|false)/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 1.1.9
-      NISTSP800-53-R5: SI-3
+      NIST800-53R5: SI-3
 file:
   blacklist_usb:
     title: 1.1.9 | Ensure usb-storage is disabled | blacklist
@@ -27,6 +27,6 @@ file:
       workstation: NA
       CIS_ID:
       - 1.1.9
-      NISTSP800-53-R5: SI-3
+      NIST800-53R5: SI-3
   {{ end }}
 {{ end }}

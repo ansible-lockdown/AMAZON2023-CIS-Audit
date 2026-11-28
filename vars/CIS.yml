@@ -436,6 +436,16 @@ amzn2023cis_sudo_timestamp_timeout: 15
 
 amzn2023cis_sugroup: nosugroup
 
+# 4.4.x authselect automation
+amzn2023cis_authselect_custom_profile_create: false
+amzn2023cis_authselect_custom_profile_select: false
+
+# 6.2.11 The role changes dot file modes and owners only when this is true
+amzn2023cis_dotperm_ansiblemanaged: false
+
+# 1.2.4 The role sets repo_gpgcheck in repo files only when this is true
+amzn2023cis_enable_repogpg: false
+
 # Session timeout setting file (TMOUT setting can be set in multiple files)
 # Timeout value is in seconds. (60 seconds * 10 = 600)
 amzn2023cis_shell_session_timeout:

@@ -8,12 +8,12 @@ command:
     exit-status: 0
     exec: "modprobe -n -v tipc | grep -E '(tipc|install)'"
     stdout:
-    - install /bin/true
+    - '/install /bin/(true|false)/'
     meta:
       server: 2
       workstation: NA
       CIS_ID: 3.1.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - SI-4
       - CM-7
 file:
@@ -27,7 +27,7 @@ file:
       server: 2
       workstation: NA
       CIS_ID: 3.1.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - SI-4
       - CM-7
   {{ end }}

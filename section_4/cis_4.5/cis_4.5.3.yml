@@ -8,13 +8,13 @@ file:
     path: /etc/pam.d/system-auth
     exists: true
     contents:
-    - '/^password\s+(requisite|sufficient)\s+pam_pwhistory.so.*remember=\b(?:[1-5]\d+|5)\b/'
+    - '/^\s*password\s+(requisite|required|sufficient)\s+pam_pwhistory\.so\s+([^#\n\r]+\s+)?remember=([5-9]|[1-9][0-9]+)\b/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.5.3
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - IA-5
   {{ end }}
 {{ end }}

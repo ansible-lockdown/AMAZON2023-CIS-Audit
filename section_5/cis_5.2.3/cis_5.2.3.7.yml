@@ -4,19 +4,19 @@
 command:
   auditd_access_cnf:
     title: 5.2.3.7 | Ensure unsuccessful file access attempts are collected | conf check
-    exec: grep access /etc/audit/rules.d/*.rules
+    exec: grep -h access /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/-a always,exit -F arch=b32 -S creat,open,openat,truncate,ftruncate -F exit=-EACCES -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
-    - '/-a always,exit -F arch=b32 -S creat,open,openat,truncate,ftruncate -F exit=-EPERM -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
-    - '/-a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EACCES -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
-    - '/-a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EPERM -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
+    - '/^\s*-a always,exit -F arch=b32 -S creat,open,openat,truncate,ftruncate -F exit=-EACCES -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
+    - '/^\s*-a always,exit -F arch=b32 -S creat,open,openat,truncate,ftruncate -F exit=-EPERM -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
+    - '/^\s*-a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EACCES -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
+    - '/^\s*-a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EPERM -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.3.7
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
   auditd_access_live:
     title: 5.2.3.7 | Ensure unsuccessful file access attempts are collected | running
@@ -32,6 +32,6 @@ command:
       workstation: NA
       CIS_ID:
       - 5.2.3.7
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
 {{ end }}

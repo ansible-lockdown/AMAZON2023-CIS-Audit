@@ -14,7 +14,7 @@ file:
       workstation: NA
       CIS_ID:
       - 4.6.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - MP-2
 command:
@@ -26,7 +26,25 @@ command:
       for l_file in /etc/profile /etc/bashrc /etc/profile.d/*.sh; do
         [ -r "$l_file" ] || continue
         for l_arg in $(grep -Poi -- '^\h*umask\h+\K[^[:space:]#;]+' "$l_file"); do
-          if printf '%s' "$l_arg" | grep -Eq '^[0-7]{3,4}$' && [ $(( 8#$l_arg & l_floor )) -eq "$l_floor" ]; then
+          l_dec="INVALID"
+          if printf '%s' "$l_arg" | grep -Eq '^[0-7]{3,4}$'; then
+            l_dec="$(( 8#$l_arg ))"
+          elif printf '%s' "$l_arg" | grep -Eq '^([augo]+=[rwx]*)(,[augo]+=[rwx]*)*$'; then
+            l_u=0; l_g=0; l_o=0
+            for l_clause in $(printf '%s' "$l_arg" | tr ',' ' '); do
+              l_who="${l_clause%%=*}"; l_perms="${l_clause#*=}"; l_bits=0
+              case "$l_perms" in *r*) l_bits=$(( l_bits | 4 ));; esac
+              case "$l_perms" in *w*) l_bits=$(( l_bits | 2 ));; esac
+              case "$l_perms" in *x*) l_bits=$(( l_bits | 1 ));; esac
+              l_deny=$(( 7 - l_bits ))
+              case "$l_who" in *a*) l_u=$l_deny; l_g=$l_deny; l_o=$l_deny;; esac
+              case "$l_who" in *u*) l_u=$l_deny;; esac
+              case "$l_who" in *g*) l_g=$l_deny;; esac
+              case "$l_who" in *o*) l_o=$l_deny;; esac
+            done
+            l_dec=$(( l_u * 64 + l_g * 8 + l_o ))
+          fi
+          if [ "$l_dec" != "INVALID" ] && [ $(( l_dec & l_floor )) -eq "$l_floor" ]; then
             l_set=1
           else
             echo "FAIL: $l_file: umask $l_arg"
@@ -45,7 +63,7 @@ command:
       workstation: NA
       CIS_ID:
       - 4.6.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - MP-2
   {{ end }}

@@ -8,12 +8,12 @@ file:
     path: /etc/sudoers
     exists: true
     contents:
-    - '/^Defaults\s+logfile="/var/log/sudo.log"/'
+    - '/^Defaults\s+logfile="{{ .Vars.amzn2023cis_sudolog_location }}"/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.3.3
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
   {{ end }}
 {{ end }}

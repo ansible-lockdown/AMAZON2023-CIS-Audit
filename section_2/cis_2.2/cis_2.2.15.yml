@@ -5,6 +5,8 @@
 command:
   mta_installed:
     title: 2.2.15 | Ensure mail transfer agent is configured for local-only mode | port check
+    skip: {{ .Vars.amzn2023cis_is_mail_server }}
+    skip-reason: amzn2023cis_is_mail_server is true, the MTA listens on the network
     exit-status: 1
     exec: 'ss -lntu | grep -E ":25\s" | grep -E -v "\s(127.0.0.1|\[?::1\]?):25\s"'
     stdout: ['!/./']
@@ -13,6 +15,6 @@ command:
       workstation: NA
       CIS_ID:
       - 2.2.15
-      NISTSP800-53-R5: CM-7
+      NIST800-53R5: CM-7
   {{ end }}
 {{ end }}

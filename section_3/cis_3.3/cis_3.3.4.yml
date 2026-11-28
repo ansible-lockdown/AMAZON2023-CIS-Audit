@@ -11,7 +11,7 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 3.3.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
   net.ipv4.conf.default.log_martians:
     title: 3.3.4 | Ensure suspicious packets are logged | default
@@ -21,7 +21,7 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 3.3.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
   {{ end }}
 {{ end }}

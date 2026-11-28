@@ -5,7 +5,7 @@
 command:
   no_dup_uid:
     title: 6.2.4 | Ensure no duplicate UIDs exist
-    exec: "cat /etc/passwd | cut -d: -f3 | uniq -d"
+    exec: "cut -d: -f3 /etc/passwd | sort | uniq -d"
     exit-status: 0
     stdout:
     - '!/./'
@@ -14,7 +14,7 @@ command:
       workstation: NA
       CIS_ID:
       - 6.2.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6
