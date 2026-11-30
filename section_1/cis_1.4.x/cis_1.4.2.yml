@@ -7,8 +7,8 @@ command:
     title: 1.4.2 | Ensure access to bootloader config is configured | grub files mode, owner and group
     exec: |
       find /boot -type f \( -name 'grub*' -o -name 'user.cfg' \) -exec stat -Lc '%n %a %U %G' {} + | awk '
-        $1 ~ /^\/boot\/efi\// && $2 !~ /^[0-7]00$/ { print "bad_mode: " $0; next }
-        $1 !~ /^\/boot\/efi\// && $2 !~ /^[0246]00$/ { print "bad_mode: " $0; next }
+        $1 ~ /^\/boot\/efi\// && $2 !~ /^([0-7]00|0)$/ { print "bad_mode: " $0; next }
+        $1 !~ /^\/boot\/efi\// && $2 !~ /^([0246]00|0)$/ { print "bad_mode: " $0; next }
         $3 != "root" || $4 != "root" { print "bad_owner: " $0 }'
       echo "grub_files_checked"
     exit-status: 0
@@ -20,11 +20,6 @@ command:
       workstation: NA
       CIS_ID:
       - 1.4.2
-      CISv8:
-      - 3.3
-      CISv8_IG1: true
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: CM-6
   efi_boot_opts:
     title: 1.4.2 | Ensure access to bootloader config is configured | /boot/efi mount options
@@ -47,11 +42,6 @@ command:
       workstation: NA
       CIS_ID:
       - 1.4.2
-      CISv8:
-      - 3.3
-      CISv8_IG1: true
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: CM-6
   {{ end }}
 {{ end }}

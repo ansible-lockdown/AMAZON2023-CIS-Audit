@@ -5,8 +5,8 @@
 kernel-param:
   net.ipv6.conf.all.forwarding:
     title: 3.3.2.2 | Ensure net.ipv6.conf.all.forwarding is configured | running config
-    skip: {{ or .Vars.amzn2023cis_is_router (not .Vars.amzn2023cis_ipv6_required) }}
-    skip-reason: {{ if .Vars.amzn2023cis_is_router }}this host is a router, amzn2023cis_is_router is true{{ else }}IPv6 is not required, amzn2023cis_ipv6_required is false{{ end }}
+    skip: {{ or .Vars.amzn2023cis_is_router (not .Discovered.ipv6_kernel) }}
+    skip-reason: {{ if .Vars.amzn2023cis_is_router }}this host is a router, amzn2023cis_is_router is true{{ else }}IPv6 is disabled in the kernel{{ end }}
     value: '0'
     meta:
       server: 1
@@ -17,8 +17,8 @@ kernel-param:
 command:
   cis_3_3_2_2_sysctl_conf:
     title: 3.3.2.2 | Ensure net.ipv6.conf.all.forwarding is configured | effective systemd-sysctl config
-    skip: {{ or .Vars.amzn2023cis_is_router (not .Vars.amzn2023cis_ipv6_required) }}
-    skip-reason: {{ if .Vars.amzn2023cis_is_router }}this host is a router, amzn2023cis_is_router is true{{ else }}IPv6 is not required, amzn2023cis_ipv6_required is false{{ end }}
+    skip: {{ or .Vars.amzn2023cis_is_router (not .Discovered.ipv6_kernel) }}
+    skip-reason: {{ if .Vars.amzn2023cis_is_router }}this host is a router, amzn2023cis_is_router is true{{ else }}IPv6 is disabled in the kernel{{ end }}
     exec: |
       l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
       l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?net(\.|/)ipv6(\.|/)conf(\.|/)all(\.|/)forwarding\h*=' | tail -n 1 | cut -d= -f2 | xargs)"

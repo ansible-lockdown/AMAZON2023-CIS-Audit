@@ -15,48 +15,37 @@ package:
       workstation: NA
       CIS_ID:
       - 2.1.16
-      CISv8:
-      - 4.8
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: CM-7
     {{ end }}
     {{ if .Vars.amzn2023cis_httpd_mask }}
-service:
-  cis_2_1_16_httpd_socket_masked:
-    title: 2.1.16 | Ensure web server services are not in use | httpd.socket masked
+command:
+  cis_2_1_16_httpd_masked:
+    title: 2.1.16 | Ensure web server services are not in use | httpd not installed or httpd.socket and httpd.service not enabled and inactive
     skip: {{ .Vars.amzn2023cis_httpd_server }}
     skip-reason: an httpd web server is required, amzn2023cis_httpd_server is true
-    name: httpd.socket
-    masked: true
+    exec: |
+      l_pkgs=""
+      for l_pkg in httpd; do
+        rpm -q "$l_pkg" >/dev/null 2>&1 && l_pkgs="$l_pkgs $l_pkg"
+      done
+      if [ -n "$l_pkgs" ]; then
+        for l_unit in httpd.socket httpd.service; do
+          systemctl is-enabled "$l_unit" 2>/dev/null | grep -q 'enabled' && echo "enabled: $l_unit"
+          systemctl is-active --quiet "$l_unit" && echo "active: $l_unit"
+        done
+        echo "units_checked"
+      else
+        echo "not_installed"
+      fi
+    exit-status: 0
+    stdout:
+    - '/^(not_installed|units_checked)$/'
+    - '!/^(enabled|active): /'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 2.1.16
-      CISv8:
-      - 4.8
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
-      NIST800-53R5: CM-7
-  cis_2_1_16_httpd_service_masked:
-    title: 2.1.16 | Ensure web server services are not in use | httpd.service masked
-    skip: {{ .Vars.amzn2023cis_httpd_server }}
-    skip-reason: an httpd web server is required, amzn2023cis_httpd_server is true
-    name: httpd.service
-    masked: true
-    meta:
-      server: 1
-      workstation: NA
-      CIS_ID:
-      - 2.1.16
-      CISv8:
-      - 4.8
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: CM-7
     {{ end }}
   {{ end }}

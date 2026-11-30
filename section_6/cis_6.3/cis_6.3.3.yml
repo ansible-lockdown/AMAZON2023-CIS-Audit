@@ -5,30 +5,22 @@
 command:
   audit_bins_crypto_aide:
     title: 6.3.3 | Ensure cryptographic mechanisms are used to protect the integrity of audit tools
-    exec: grep /sbin/au /etc/aide.conf
-    exit-status:
-      or:
-        - 0
-        - 2
+    exec: grep -E -- '/(auditctl|auditd|ausearch|aureport|autrace|augenrules)\b' /etc/aide.conf
+    exit-status: 0
     stdout:
-      - '/sbin/auditctl p+i+n+u+g+s+b+acl+xattrs+sha512'
-      - '/sbin/auditd p+i+n+u+g+s+b+acl+xattrs+sha512'
-      - '/sbin/ausearch p+i+n+u+g+s+b+acl+xattrs+sha512'
-      - '/sbin/aureport p+i+n+u+g+s+b+acl+xattrs+sha512'
-      - '/sbin/autrace p+i+n+u+g+s+b+acl+xattrs+sha512'
-      - '/sbin/augenrules p+i+n+u+g+s+b+acl+xattrs+sha512'
-    skip: {{ not .Vars.amzn2023cis_config_aide }}
-    skip-reason: AIDE is not managed (amzn2023cis_config_aide is false)
+    - '/^\s*(/usr)?/sbin/auditctl\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    - '/^\s*(/usr)?/sbin/auditd\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    - '/^\s*(/usr)?/sbin/ausearch\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    - '/^\s*(/usr)?/sbin/aureport\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    - '/^\s*(/usr)?/sbin/autrace\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    - '/^\s*(/usr)?/sbin/augenrules\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    skip: {{ or (not .Vars.amzn2023cis_config_aide) .Vars.amzn2023cis_system_is_ec2 }}
+    skip-reason: {{ if not .Vars.amzn2023cis_config_aide }}AIDE is not managed (amzn2023cis_config_aide is false){{ else }}Not applied on EC2 (system_is_ec2 is true){{ end }}
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 6.3.3
-      CISv8:
-      - 3.14
-      CISv8_IG1: false
-      CISv8_IG2: false
-      CISv8_IG3: true
       NIST800-53R5: SI-7
   {{ end }}
 {{ end }}

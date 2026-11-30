@@ -5,24 +5,20 @@
 command:
   password_character_changed:
     title: 5.3.3.2.1 | Ensure password number of changed characters is configured
-    exec: grep -Psi -- '^\h*difok\h*=\h*([2-9]|[1-9][0-9]+)\b' /etc/security/pwquality.conf /etc/security/pwquality.conf.d/*.conf
+    exec: grep -Psi -- '^\h*difok\h*=' /etc/security/pwquality.conf /etc/security/pwquality.conf.d/*.conf
     exit-status:
       or:
       - 0
       - 1
       - 2
     stdout:
-    - '/.*\:difok\s*=\s*[2-9]/'
+    - '/:\s*difok\s*=\s*([2-9]|[1-9][0-9]+)\b/'
+    - '!/:\s*difok\s*=\s*[01]\s*$/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 5.3.3.2.1
-      CISv8:
-      - 5.2
-      CISv8_IG1: true
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: IA-5
   passwd_change_not_pamd:
     title: 5.3.3.2.1 | Ensure password number of changed characters is configured
@@ -38,11 +34,6 @@ command:
       workstation: NA
       CIS_ID:
       - 5.3.3.2.1
-      CISv8:
-      - 5.2
-      CISv8_IG1: true
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: IA-5
   {{ end }}
 {{ end }}

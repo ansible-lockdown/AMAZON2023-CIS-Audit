@@ -14,10 +14,6 @@ command:
       workstation: NA
       CIS_ID:
       - 6.2.3.23
-      CISv8: 8.5
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: AU-12
   auditd_6_2_3_23_lastlog_live:
     title: 6.2.3.23 | Ensure login and logout events are collected | lastlog running
@@ -30,10 +26,6 @@ command:
       workstation: NA
       CIS_ID:
       - 6.2.3.23
-      CISv8: 8.5
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: AU-12
   auditd_6_2_3_23_faillock_cnf:
     title: 6.2.3.23 | Ensure login and logout events are collected | faillock conf check
@@ -48,10 +40,6 @@ command:
       workstation: NA
       CIS_ID:
       - 6.2.3.23
-      CISv8: 8.5
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: AU-12
   auditd_6_2_3_23_faillock_live:
     title: 6.2.3.23 | Ensure login and logout events are collected | faillock running
@@ -66,10 +54,6 @@ command:
       workstation: NA
       CIS_ID:
       - 6.2.3.23
-      CISv8: 8.5
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: AU-12
   {{ end }}
 {{ end }}

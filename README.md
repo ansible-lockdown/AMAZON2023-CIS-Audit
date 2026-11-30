@@ -4,7 +4,7 @@
 
 ### Based on CIS Benchmark for Amazon Linux 2023 Benchmark v2.0.0
 
-[Centre For Internet Security]
+[Center for Internet Security]
 
 This repository is set of configuration files and directories to run the audit of the relevant benchmark of Amazon Linux 2023 servers
 
@@ -19,8 +19,8 @@ Please refer to the file for all options and their meanings
 The listed variable for every control/benchmark can be turned on/off or section
 
 - Other controls
-  - enable_selinux
-  - run_heavy_tasks
+  - amzn2023cis_selinux_enforce
+  - run_heavy_tests
 
 - Bespoke options
 
@@ -35,14 +35,14 @@ root privileges
 
 If running as part of the ansible playbook, this will pull in the relevant branch for the version of benchmark you are remediating.
 
-- e.g. v2.0.0 will pull in branch benchmark-v2.0.0
+- e.g. v2.0.0 will pull in branch benchmark_v2.0.0
 
 Devel is normally the latest benchmark version, so maybe different from the version of benchmark you wish to test.
 Details will show in the README as part of the remediation as to the benchmark for the version it is written for.
 
 ## Usage
 
-Fot the latest information on audit and how it can be used please visit
+For the latest information on audit and how it can be used please visit
 
 [Read the Docs - Audit]
 
@@ -69,7 +69,7 @@ Pull requests are accepted from approved contributors only. To be onboarded, joi
 - [Syver]
   - [Syver documentation]
   - [goss vs Syver]
-- [Centre For Internet Security]
+- [Center for Internet Security]
 
 <!----
 README Links
@@ -78,7 +78,7 @@ README Links
 [benchmark-type]: CIS
 [OS-VERSION]: AMAZON2023
 [os-type]: Linux
-[Centre For Internet Security]: https://www.cisecurity.org
+[Center for Internet Security]: https://www.cisecurity.org
 [Read the Docs - Audit]: https://ansible-lockdown.readthedocs.io/en/latest/audit/getting-started-audit.html
 
 [Syver documentation]: https://github.com/krameff/syver/blob/main/docs/index.md
@@ -86,7 +86,6 @@ README Links
 [goss vs Syver]: https://github.com/krameff/syver/blob/main/docs/goss-vs-syver.md
 
 [Syver]: https://github.com/krameff/syver
-- [CIS standards](https://www.cisecurity.org)
 
 [MindPoint Group]: https://mindpointgroup.com/cybersecurity-consulting/automate/baseline-modernization#GH_LockdownReadMe
 [Discord Community Discussions]: https://www.lockdownenterprise.com/discord

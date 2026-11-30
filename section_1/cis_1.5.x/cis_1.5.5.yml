@@ -18,10 +18,13 @@ kernel-param:
 command:
   kernel_kptr_restrict_persistent:
     title: 1.5.5 | Ensure kernel.kptr_restrict is configured | effective persistent setting
-    exec: "/usr/lib/systemd/systemd-sysctl --cat-config | grep -Eo '^[[:space:]]*kernel[.]kptr_restrict[[:space:]]*=[[:space:]]*[^[:space:]]+' | tail -n 1"
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?kernel(\.|/)kptr_restrict\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "kernel.kptr_restrict=$l_value"
     exit-status: 0
     stdout:
-    - '/^\s*kernel\.kptr_restrict\s*=\s*(1|2)$/'
+    - '/^kernel\.kptr_restrict=(1|2)$/'
     meta:
       server: 1
       workstation: NA

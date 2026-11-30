@@ -5,24 +5,20 @@
 command:
   password_minlen:
     title: 5.3.3.2.2 | Ensure password length is configured
-    exec: grep -Psi -- '^\h*minlen\h*=\h*(1[4-9]|[2-9][0-9]|[1-9][0-9]{2,})\b' /etc/security/pwquality.conf /etc/security/pwquality.conf.d/*.conf
+    exec: grep -Psi -- '^\h*minlen\h*=' /etc/security/pwquality.conf /etc/security/pwquality.conf.d/*.conf
     exit-status:
       or:
       - 0
       - 1
       - 2
     stdout:
-    - '/.*\:minlen\s*=\s*(1[4-9]|[2-4][0-9])/'
+    - '/:\s*minlen\s*=\s*(1[4-9]|[2-9][0-9]|[1-9][0-9]{2,})\b/'
+    - '!/:\s*minlen\s*=\s*([0-9]|1[0-3])\s*$/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 5.3.3.2.2
-      CISv8:
-      - 5.2
-      CISv8_IG1: true
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: IA-5
   password_minlen_not_pamd:
     title: 5.3.3.2.2 | Ensure password length is configured
@@ -39,11 +35,6 @@ command:
       workstation: NA
       CIS_ID:
       - 5.3.3.2.2
-      CISv8:
-      - 5.2
-      CISv8_IG1: true
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: IA-5
   {{ end }}
 {{ end }}

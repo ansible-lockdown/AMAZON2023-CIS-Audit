@@ -18,16 +18,12 @@ command:
     exit-status: 0
     stdout:
     - '/^check_complete$/'
-    - '/(@@\S+|target="?{{ .Vars.amzn2023cis_remote_log_host }})/'
+    - '/(@@\S+|target="?{{ .Vars.amzn2023cis_remote_log_host | toString | regexQuoteMeta | replace "'" "''" }})/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 6.1.2.9
-      CISv8: 8.2
-      CISv8_IG1: true
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: AU-6
   {{ end }}
 {{ end }}
