@@ -14,13 +14,12 @@ command:
       workstation: NA
       CIS_ID: 1.1.1.4
       NIST800-53R5: CM-7
-file:
   blacklist_freevxfs:
     title: 1.1.1.4 | Ensure mounting of freevxfs filesystems is disabled | blacklist
-    exists: true
-    path: /etc/modprobe.d/blacklist.conf
-    contents:
-    - '/^blacklist freevxfs/'
+    exec: "modprobe --showconfig | grep -E '^[[:blank:]]*blacklist[[:blank:]]+freevxfs([[:blank:]]|$)'"
+    exit-status: 0
+    stdout:
+    - '/^\s*blacklist\s+freevxfs(\s|$)/'
     meta:
       server: 1
       workstation: NA

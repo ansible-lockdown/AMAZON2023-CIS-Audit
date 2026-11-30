@@ -14,8 +14,14 @@ file:
     - '!/x86_64/'
     - '!/[Ll]inux/'
     - '!/[Aa]mazon/'
+    - '!/(?i)amzn/'
     - '!/(?i)\\[mrsv]/'
-    - '{{ trim .Vars.amzn2023cis_warning_banner }}'
+    {{- range splitList "\n" (trim .Vars.amzn2023cis_warning_banner) }}
+      {{- $line := trim . }}
+      {{- if $line }}
+    - '{{ if or (hasPrefix "!" $line) (hasPrefix "/" $line) }}\{{ end }}{{ replace "'" "''" $line }}'
+      {{- end }}
+    {{- end }}
     meta:
       server: 1
       workstation: NA

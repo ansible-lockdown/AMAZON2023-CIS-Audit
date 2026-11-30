@@ -6,14 +6,16 @@ command:
   syslog_imtcp:
     title: 5.1.1.7 | Ensure rsyslog is not configured to receive logs from a remote client | imtcp
     skip: {{ .Vars.amzn2023cis_system_is_log_server }}
-    exec: grep "imtcp" /etc/rsyslog.conf /etc/rsyslog.d/*.conf | grep -Ev ":#|port="
+    skip-reason: the host is a log server (amzn2023cis_system_is_log_server)
+    exec: |
+      grep -Ehs -- '^[[:space:]]*(module\(load="imtcp"|\$ModLoad[[:space:]]+imtcp)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
     exit-status:
       or:
       - 0
       - 1
       - 2
     stdout:
-    - '!/.*/'
+    - '!/./'
     meta:
       server: 1
       workstation: NA
@@ -27,14 +29,16 @@ command:
   syslog_TCPServerRun:
     title: 5.1.1.7 | Ensure rsyslog is not configured to receive logs from a remote client | TCPServer
     skip: {{ .Vars.amzn2023cis_system_is_log_server }}
-    exec: grep -E "imtcp\" port|InputTCPServerRun" /etc/rsyslog.conf /etc/rsyslog.d/*.conf | grep -v ":#"
+    skip-reason: the host is a log server (amzn2023cis_system_is_log_server)
+    exec: |
+      grep -Ehs -- '^[[:space:]]*(input\(type="imtcp"|\$InputTCPServerRun)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
     exit-status:
       or:
       - 0
       - 1
       - 2
     stdout:
-    - '!/.*/'
+    - '!/./'
     meta:
       server: 1
       workstation: NA

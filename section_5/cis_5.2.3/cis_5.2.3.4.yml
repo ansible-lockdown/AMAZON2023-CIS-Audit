@@ -20,12 +20,32 @@ command:
       - CM-6
   auditd_time_live:
     title: 5.2.3.4 | Ensure events that modify date and time information are collected | running
-    exec: auditctl -l | grep time-change
+    exec: |
+      command -v ausyscall >/dev/null 2>&1 || { echo "ausyscall not found"; exit 1; }
+      l_arch_scs="$(ausyscall --dump | awk '{print $2}')"
+      l_rules="$(auditctl -l)" || exit 1
+      for l_arch in b64 b32; do
+        for l_sc in adjtimex settimeofday clock_settime; do
+          if ! printf '%s\n' "$l_arch_scs" | grep -qx -- "$l_sc"; then
+            echo "$l_arch -S $l_sc: not on this arch"
+          elif printf '%s\n' "$l_rules" | grep -Eq -- "^-a always,exit -F arch=$l_arch -S ([a-z0-9_]+,)*$l_sc(,[a-z0-9_]+)* -F key=time-change\$"; then
+            echo "$l_arch -S $l_sc: ok"
+          else
+            echo "$l_arch -S $l_sc: missing"
+          fi
+        done
+      done
+      printf '%s\n' "$l_rules" | grep -F -- 'time-change'
     exit-status: 0
     stdout:
-    - '-a always,exit -F arch=b32 -S settimeofday,adjtimex,clock_settime -F key=time-change'
+    - '!/: missing$/'
+    - '/^b64 -S adjtimex: ok$/'
+    - '/^b64 -S settimeofday: ok$/'
+    - '/^b64 -S clock_settime: ok$/'
+    - '/^b32 -S adjtimex: ok$/'
+    - '/^b32 -S settimeofday: ok$/'
+    - '/^b32 -S clock_settime: ok$/'
     - '-w /etc/localtime -p wa -k time-change'
-    - '-a always,exit -F arch=b64 -S adjtimex,settimeofday,clock_settime -F key=time-change'
     meta:
       server: 2
       workstation: NA

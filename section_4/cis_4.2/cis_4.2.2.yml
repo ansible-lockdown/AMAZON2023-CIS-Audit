@@ -31,7 +31,7 @@ command:
       - MP-2
   /etc/ssh/ssh_private_key_perms:
     title: 4.2.2 | Ensure permissions on SSH private host key files are configured | perms
-    exec: "find /etc/ssh/ -name '*_key' -type f -perm /137"
+    exec: "find /etc/ssh/ -name '*_key' -type f -perm /177"
     exit-status: 0
     stdout: ['!/./']
     meta:

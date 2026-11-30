@@ -3,21 +3,9 @@
 {{ if .Vars.amzn2023cis_level_2 }}
   {{ if .Vars.amzn2023cis_rule_3_4_1_2 }}
     {{ if eq .Vars.amzn2023cis_firewall "nftables" }}
-file:
-  /etc/systemd/system/firewalld.service:
-    title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | firewalld masked
-    filetype: symlink
-    linked-to: /dev/null
-    exists: true
-    meta:
-      server: 2
-      workstation: NA
-      CIS_ID:
-      - 3.4.1.2
-      NIST800-53R5: NA
 service:
   firewalld:
-    title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | firewalld service stopped
+    title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | firewalld disabled or masked and inactive, or not installed
     enabled: false
     running: false
     meta:
@@ -38,18 +26,6 @@ service:
       NIST800-53R5: NA
   {{ end }}
   {{ if eq .Vars.amzn2023cis_firewall "firewalld" }}
-file:
-  /etc/systemd/system/nftables.service:
-    title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | nftables masked
-    filetype: symlink
-    linked-to: /dev/null
-    exists: true
-    meta:
-      server: 2
-      workstation: NA
-      CIS_ID:
-      - 3.4.1.2
-      NIST800-53R5: NA
 service:
   firewalld:
     title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | firewalld running and enabled
@@ -62,7 +38,7 @@ service:
       - 3.4.1.2
       NIST800-53R5: NA
   nftables:
-    title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | nftables stopped
+    title: 3.4.1.2 | Ensure a single firewall configuration utility is in use | nftables disabled or masked and inactive, or not installed
     enabled: false
     running: false
     meta:

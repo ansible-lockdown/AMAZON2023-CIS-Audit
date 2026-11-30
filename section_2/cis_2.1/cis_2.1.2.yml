@@ -14,7 +14,6 @@ command:
     {{ range .Vars.amzn2023cis_time_synchronization_servers }}
     - '/^(server|pool)\s{{ . }}/'
     {{ end }}
-    skip: false
     meta:
       server: 1
       workstation: NA

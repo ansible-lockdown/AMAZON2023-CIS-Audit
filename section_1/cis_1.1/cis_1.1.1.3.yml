@@ -14,12 +14,16 @@ command:
       workstation: NA
       CIS_ID: 1.1.1.3
       NIST800-53R5: CM-7
-file:
   blacklist_cramfs:
     title: 1.1.1.3 | Ensure mounting of cramfs filesystems is disabled | blacklist
-    exists: true
-    path: /etc/modprobe.d/blacklist.conf
-    contents:
-    - '/^blacklist cramfs/'
+    exec: "modprobe --showconfig | grep -E '^[[:blank:]]*blacklist[[:blank:]]+cramfs([[:blank:]]|$)'"
+    exit-status: 0
+    stdout:
+    - '/^\s*blacklist\s+cramfs(\s|$)/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID: 1.1.1.3
+      NIST800-53R5: CM-7
   {{ end }}
 {{ end }}

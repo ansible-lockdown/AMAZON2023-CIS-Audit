@@ -19,7 +19,6 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 3.3.2
-    {{ if .Vars.amzn2023cis_ipv6_required }}
   net.ipv6.conf.all.accept_redirects:
     title: 3.3.2 | Ensure ICMP redirects are not accepted | IPv6
     skip: {{ not .Discovered.ipv6_kernel }}
@@ -40,17 +39,16 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 3.3.2
-    {{ end }}
 command:
   sysctl_configured_3_3_2:
     title: 3.3.2 | Ensure ICMP redirects are not accepted | sysctl_configured
     exec: |
-      /usr/lib/systemd/systemd-sysctl --cat-config | awk -F= -v keys="net.ipv4.conf.all.accept_redirects net.ipv4.conf.default.accept_redirects{{ if and .Vars.amzn2023cis_ipv6_required .Discovered.ipv6_kernel }} net.ipv6.conf.all.accept_redirects net.ipv6.conf.default.accept_redirects{{ end }}" 'NF > 1 {k = $1; sub(/^[ \t]*-?/, "", k); sub(/[ \t]+$/, "", k); gsub("/", ".", k); v = $2; gsub(/[ \t]/, "", v); last[k] = v} END {n = split(keys, K, " "); for (i = 1; i <= n; i++) print K[i] "=" last[K[i]]}'
+      /usr/lib/systemd/systemd-sysctl --cat-config | awk -F= -v keys="net.ipv4.conf.all.accept_redirects net.ipv4.conf.default.accept_redirects{{ if .Discovered.ipv6_kernel }} net.ipv6.conf.all.accept_redirects net.ipv6.conf.default.accept_redirects{{ end }}" 'NF > 1 {k = $1; sub(/^[ \t]*-?/, "", k); sub(/[ \t]+$/, "", k); gsub("/", ".", k); v = $2; gsub(/[ \t]/, "", v); last[k] = v} END {n = split(keys, K, " "); for (i = 1; i <= n; i++) print K[i] "=" last[K[i]]}'
     exit-status: 0
     stdout:
     - '/^net\.ipv4\.conf\.all\.accept_redirects=0$/'
     - '/^net\.ipv4\.conf\.default\.accept_redirects=0$/'
-    {{ if and .Vars.amzn2023cis_ipv6_required .Discovered.ipv6_kernel }}
+    {{ if .Discovered.ipv6_kernel }}
     - '/^net\.ipv6\.conf\.all\.accept_redirects=0$/'
     - '/^net\.ipv6\.conf\.default\.accept_redirects=0$/'
     {{ end }}

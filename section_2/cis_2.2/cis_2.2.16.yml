@@ -15,12 +15,20 @@ package:
       NIST800-53R5: CM-7
     {{ end }}
     {{ if eq .Vars.amzn2023cis_nfs_server "mask" }}
-service:
-  nfs-server:
+command:
+  nfs_server_masked:
     title: 2.2.16 | Ensure nfs-utils is not installed or the nfs-server service is masked | masked
-    enabled: false
-    running: false
-    skip: false
+    exec: |
+      if rpm -q nfs-utils >/dev/null 2>&1; then
+        for l_unit in nfs-server.service; do
+          echo "$l_unit: $(systemctl is-enabled "$l_unit" 2>/dev/null)"
+        done
+      else
+        echo "nfs-utils not installed"
+      fi
+    exit-status: 0
+    stdout:
+    - '/^(nfs-utils not installed|nfs-server\.service: masked)$/'
     meta:
       server: 1
       workstation: NA

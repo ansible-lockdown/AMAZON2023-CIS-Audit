@@ -8,7 +8,7 @@ file:
     path: {{ . }}
     exists: true
     mode:
-      match-regexp: '^0[0-7][0-5][0-5]$'
+      match-regexp: '^0[0-7][0145][0145]$'
     meta:
       server: 2
       workstation: NA

@@ -5,9 +5,50 @@
 command:
   logfile_configured:
     title: 5.1.3 | Ensure all logfiles have appropriate permissions and ownership
-    exec: "find /var/log -regextype posix-extended -type f \\( -regex '.*/(lastlog|wtmp|btmp)([.-][^/]*)?' -perm /0113 -o ! -regex '.*/(lastlog|wtmp|btmp)([.-][^/]*)?' -perm /0137 \\) -print"
+    exec: |
+      [ -d /var/log ] || exit 1
+      l_uid_min="$(awk '/^[[:space:]]*UID_MIN/ {print $2}' /etc/login.defs)"
+      l_uid_min="${l_uid_min:-1000}"
+      find /var/log -type f -exec stat -Lc '%a %U %G %u %n' {} + | while read -r l_mode l_user l_group l_uid l_name; do
+        l_bad=""
+        case "${l_name##*/}" in
+          lastlog|lastlog.*|wtmp|wtmp.*|wtmp-*|btmp|btmp.*|btmp-*)
+            l_mask=0113
+            case "$l_user" in root) ;; *) l_bad=1 ;; esac
+            case "$l_group" in utmp|root) ;; *) l_bad=1 ;; esac ;;
+          secure|auth.log|syslog|messages)
+            l_mask=0137
+            case "$l_user" in syslog|root) ;; *) l_bad=1 ;; esac
+            case "$l_group" in adm|root) ;; *) l_bad=1 ;; esac ;;
+          SSSD|sssd)
+            l_mask=0117
+            case "$l_user" in [Ss][Ss][Ss][Dd]|root) ;; *) l_bad=1 ;; esac
+            case "$l_group" in [Ss][Ss][Ss][Dd]|root) ;; *) l_bad=1 ;; esac ;;
+          gdm|gdm3)
+            l_mask=0117
+            case "$l_user" in root) ;; *) l_bad=1 ;; esac
+            case "$l_group" in gdm|gdm3|root) ;; *) l_bad=1 ;; esac ;;
+          *.journal|*.journal~)
+            l_mask=0137
+            case "$l_user" in root) ;; *) l_bad=1 ;; esac
+            case "$l_group" in systemd-journal|root) ;; *) l_bad=1 ;; esac ;;
+          *)
+            l_mask=0137
+            l_pgroup="$(id -gn "$l_user" 2>/dev/null)"
+            if [ "$l_uid" -ge "$l_uid_min" ] || ! printf '%s\n' "$l_group" | grep -Eq "(adm|root${l_pgroup:+|$l_pgroup})"; then
+              if [ -n "$(awk -v grp="$l_group" -F: '$1 == grp {print $4}' /etc/group)" ] || ! printf '%s\n' "$l_user" | grep -Eq '(syslog|root)'; then
+                l_bad=1
+              fi
+            fi ;;
+        esac
+        [ $(( 0$l_mode & (l_mask | 07000) )) -eq 0 ] || l_bad=1
+        [ -z "$l_bad" ] || echo "FAIL: $l_name mode $l_mode owner $l_user:$l_group"
+      done
+      echo "scan_done"
     exit-status: 0
-    stdout: ['!/./']
+    stdout:
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: NA

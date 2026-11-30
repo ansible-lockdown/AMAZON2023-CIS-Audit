@@ -4,11 +4,27 @@
 command:
   auditd_delete_cnf:
     title: 5.2.3.13 | Ensure file deletion events by users are collected | conf check
-    exec: grep -h delete /etc/audit/rules.d/*.rules
+    exec: |
+      command -v ausyscall >/dev/null 2>&1 || { echo "ausyscall not found"; exit 1; }
+      l_arch_scs="$(ausyscall --dump | awk '{print $2}')"
+      l_rules="$(cat /etc/audit/rules.d/*.rules)" || exit 1
+      for l_arch in b64 b32; do
+        for l_sc in unlink unlinkat rename renameat; do
+          if ! printf '%s\n' "$l_arch_scs" | grep -qx -- "$l_sc"; then
+            echo "$l_arch -S $l_sc: not on this arch"
+          elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a always,exit -F arch=$l_arch -S ([a-z0-9_]+,)*$l_sc(,[a-z0-9_]+)* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)delete([[:space:]]|\$)"; then
+            echo "$l_arch -S $l_sc: ok"
+          else
+            echo "$l_arch -S $l_sc: missing"
+          fi
+        done
+      done
+      printf '%s\n' "$l_rules" | grep -F -- 'delete'
     exit-status: 0
     stdout:
-    - '/^\s*-a always,exit -F arch=b64 -S [a-z0-9_,]*(unlink|unlinkat|rename|renameat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)delete/'
-    - '/^\s*-a always,exit -F arch=b32 -S [a-z0-9_,]*(unlink|unlinkat|rename|renameat)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)delete/'
+    - '!/: missing$/'
+    - '/^b64 -S unlinkat: ok$/'
+    - '/^b32 -S unlinkat: ok$/'
     meta:
       server: 2
       workstation: NA
@@ -19,11 +35,27 @@ command:
       - SC-7
   auditd_delete_live:
     title: 5.2.3.13 | Ensure file deletion events by users are collected | running
-    exec: auditctl -l | grep delete
+    exec: |
+      command -v ausyscall >/dev/null 2>&1 || { echo "ausyscall not found"; exit 1; }
+      l_arch_scs="$(ausyscall --dump | awk '{print $2}')"
+      l_rules="$(auditctl -l)" || exit 1
+      for l_arch in b64 b32; do
+        for l_sc in unlink unlinkat rename renameat; do
+          if ! printf '%s\n' "$l_arch_scs" | grep -qx -- "$l_sc"; then
+            echo "$l_arch -S $l_sc: not on this arch"
+          elif printf '%s\n' "$l_rules" | grep -Eq -- "^-a always,exit -F arch=$l_arch -S ([a-z0-9_]+,)*$l_sc(,[a-z0-9_]+)* -F auid>=1000 -F auid!=-1 -F key=delete\$"; then
+            echo "$l_arch -S $l_sc: ok"
+          else
+            echo "$l_arch -S $l_sc: missing"
+          fi
+        done
+      done
+      printf '%s\n' "$l_rules" | grep -F -- 'delete'
     exit-status: 0
     stdout:
-    - '-a always,exit -F arch=b64 -S rename,unlink,unlinkat,renameat -F auid>=1000 -F auid!=-1 -F key=delete'
-    - '-a always,exit -F arch=b32 -S unlink,rename,unlinkat,renameat -F auid>=1000 -F auid!=-1 -F key=delete'
+    - '!/: missing$/'
+    - '/^b64 -S unlinkat: ok$/'
+    - '/^b32 -S unlinkat: ok$/'
     meta:
       server: 2
       workstation: NA

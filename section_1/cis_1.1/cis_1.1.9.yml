@@ -15,13 +15,12 @@ command:
       CIS_ID:
       - 1.1.9
       NIST800-53R5: SI-3
-file:
   blacklist_usb:
     title: 1.1.9 | Ensure usb-storage is disabled | blacklist
-    exists: true
-    path: /etc/modprobe.d/blacklist.conf
-    contents:
-    - '/^blacklist usb-storage/'
+    exec: "modprobe --showconfig | grep -E '^[[:blank:]]*blacklist[[:blank:]]+usb_storage([[:blank:]]|$)'"
+    exit-status: 0
+    stdout:
+    - '/^\s*blacklist\s+usb_storage(\s|$)/'
     meta:
       server: 1
       workstation: NA

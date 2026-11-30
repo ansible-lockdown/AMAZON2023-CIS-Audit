@@ -55,6 +55,32 @@
 - journald keep-free values 500M and 50M
 - README typos and variable names fixed
 - .gitignore: vagrant added
+- 1.1.1.x, 1.1.9, 3.1.2-3.1.5: blacklist read from modprobe --showconfig
+- 1.3.1-1.3.3: skipped with a reason when AIDE is not configured
+- 1.3.2: aidecheck timer accepted
+- 1.4.1: grub file modes checked on BIOS and UEFI
+- 1.5.1, 1.5.2: persisted sysctl values checked
+- 1.6.1.x: skipped with a reason when SELinux is disabled
+- 1.6.1.5: follows amzn2023cis_selinux_enforce
+- 1.7.1-1.7.3: banner lines matched literally, amzn checked
+- 2.2.12, 2.2.16-2.2.18: not installed or masked accepted
+- 3.1.1: passes when the kernel has no IPv6
+- 3.2.1, 3.3.1, 3.3.2, 3.3.9: IPv6 tests follow the kernel only
+- 3.4.1.2: disabled and inactive accepted
+- 3.4.2.2-3.4.2.4: automated checks
+- 4.2.2: private host keys 0600
+- 4.2.4: allow and deny values matched literally
+- 4.3.3: sudoers.d read
+- 4.6.1.3: PASS_WARN_AGE anchored
+- 4.6.3: profile.d file test removed
+- 4.6.5: umask anywhere on a line in all profile files
+- 5.1.1.7: commented imtcp lines ignored
+- 5.1.3: owner and group checked
+- 5.2.3.x: syscall checks follow ausyscall, any order
+- 5.2.4.8: benchmark mode digits
+- 6.1.12: benchmark exclusions only
+- skip reasons on every skip
+- vars: sshd allowusers empty, selinux_enforce enforcing
 
 ## 1.3.1 based on v1.0.0
 

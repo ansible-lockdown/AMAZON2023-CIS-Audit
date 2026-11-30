@@ -42,6 +42,7 @@ command:
   dot_files_access:
     title: 6.2.11 | Ensure local interactive user dot files access is configured | mode and ownership
     skip: {{ not .Vars.amzn2023cis_dotperm_ansiblemanaged }}
+    skip-reason: dot file permissions are not managed by the role (amzn2023cis_dotperm_ansiblemanaged)
     exec: |
       l_valid_shells="^($(awk -F/ '$NF != "nologin" {print}' /etc/shells | sed -rn '/^\//p' | paste -s -d '|' - ))$"
       awk -v pat="$l_valid_shells" -F: '$(NF) ~ pat { print $1 " " $(NF-1) }' /etc/passwd | while read -r l_user l_home; do

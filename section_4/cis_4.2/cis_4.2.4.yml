@@ -13,16 +13,16 @@ command:
     stdout:
     - '/(?i)^\s*(Allow|Deny)(Users|Groups)\s+\S+/'
     {{ if .Vars.amzn2023cis_sshd_allowusers }}
-    - '/(?i)^\s*AllowUsers\s+{{ .Vars.amzn2023cis_sshd_allowusers }}/'
+    - '/(?i)^\s*AllowUsers\s+{{ .Vars.amzn2023cis_sshd_allowusers | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
     {{ end }}
     {{ if .Vars.amzn2023cis_sshd_allowgroups }}
-    - '/(?i)^\s*AllowGroups\s+{{ .Vars.amzn2023cis_sshd_allowgroups }}/'
+    - '/(?i)^\s*AllowGroups\s+{{ .Vars.amzn2023cis_sshd_allowgroups | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
     {{ end }}
     {{ if .Vars.amzn2023cis_sshd_denyusers }}
-    - '/(?i)^\s*DenyUsers\s+{{ .Vars.amzn2023cis_sshd_denyusers }}/'
+    - '/(?i)^\s*DenyUsers\s+{{ .Vars.amzn2023cis_sshd_denyusers | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
     {{ end }}
     {{ if .Vars.amzn2023cis_sshd_denygroups }}
-    - '/(?i)^\s*DenyGroups\s+{{ .Vars.amzn2023cis_sshd_denygroups }}/'
+    - '/(?i)^\s*DenyGroups\s+{{ .Vars.amzn2023cis_sshd_denygroups | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
     {{ end }}
     meta:
       server: 1

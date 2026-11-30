@@ -6,6 +6,7 @@ file:
   /etc/systemd/journal-upload.conf:
     title: 5.1.2.1.2 | Ensure systemd-journal-remote is configured
     skip: {{ .Vars.amzn2023cis_system_is_log_server }}
+    skip-reason: the host is a log server (amzn2023cis_system_is_log_server)
     exists: true
     contents:
     - '/^URL=/'

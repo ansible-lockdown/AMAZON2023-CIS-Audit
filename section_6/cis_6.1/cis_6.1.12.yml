@@ -7,7 +7,7 @@ command:
   unowned:
     title: 6.1.12 | Ensure no unowned or ungrouped files or directories exist
     exec: |
-      findmnt -Dkerno fstype,target | awk '($1 !~ /^[[:space:]]*(nfs|proc|cifs|smb|vfat|iso9660|efivarfs|selinuxfs|ncpfs)/ && $2 !~ /^(\/run|\/tmp|\/var\/tmp)(\/|$)/){print $2}' | while IFS= read -r l_mount; do
+      findmnt -Dkerno fstype,target | awk '$1 !~ /^[[:space:]]*(nfs|proc|smb)/ {print $2}' | while IFS= read -r l_mount; do
         find "$l_mount" -xdev \( ! -path "/run/user/*" -a ! -path "/proc/*" -a ! -path "*/containerd/*" -a ! -path "*/kubelet/pods/*" \) \( -nouser -o -nogroup \) -printf 'FAIL: %u %g %p\n' 2>/dev/null
       done
       echo "scan_done"

@@ -3,12 +3,38 @@
 {{ if .Vars.amzn2023cis_level_2 }}
   {{ if .Vars.amzn2023cis_rule_3_4_2_4 }}
 command:
-  firewall_loopback_manual:
-    title: 3.4.2.4 | Ensure host based firewall loopback traffic is configured | Manual Check Required
-    exec: echo "Manual test"
+  firewall_loopback:
+    title: 3.4.2.4 | Ensure host based firewall loopback traffic is configured
+    exec: |
+      l_ruleset="$(nft list ruleset)" || exit 1
+      if printf '%s\n' "$l_ruleset" | awk '/hook[ \t]+input[ \t]+/,/\}[ \t]*(#.*)?$/' | grep -Eq '[^[:space:]]+[[:blank:]]+"lo"[[:blank:]]+accept'; then
+        echo "loopback_accept: ok"
+      else
+        echo "loopback_accept: missing"
+      fi
+      l_ipsaddr="$(printf '%s\n' "$l_ruleset" | awk '/filter_IN_{{ .Vars.amzn2023cis_default_zone }}_deny|hook[ \t]+input[ \t]+/,/\}[ \t]*(#.*)?$/' | grep -E 'ip[[:blank:]]+saddr')"
+      if printf '%s\n' "$l_ipsaddr" | grep -Eq 'ip[[:blank:]]+saddr[[:blank:]]+127\.0\.0\.0/8[[:blank:]]+(counter[[:blank:]]+packets[[:blank:]]+[0-9]+[[:blank:]]+bytes[[:blank:]]+[0-9]+[[:blank:]]+)?drop' \
+        || printf '%s\n' "$l_ipsaddr" | grep -Eq 'ip[[:blank:]]+daddr[[:blank:]]+!=[[:blank:]]+127\.0\.0\.1[[:blank:]]+ip[[:blank:]]+saddr[[:blank:]]+127\.0\.0\.1[[:blank:]]+drop'; then
+        echo "ipv4_loopback_drop: ok"
+      else
+        echo "ipv4_loopback_drop: missing"
+      fi
+      if grep -Eq '^[[:blank:]]*0[[:blank:]]*$' /sys/module/ipv6/parameters/disable 2>/dev/null; then
+        l_ip6saddr="$(printf '%s\n' "$l_ruleset" | awk '/filter_IN_{{ .Vars.amzn2023cis_default_zone }}_deny|hook[ \t]+input[ \t]+/,/\}[ \t]*(#.*)?$/' | grep -E 'ip6[[:blank:]]+saddr')"
+        if printf '%s\n' "$l_ip6saddr" | grep -Eq 'ip6[[:blank:]]+saddr[[:blank:]]+::1[[:blank:]]+(counter[[:blank:]]+packets[[:blank:]]+[0-9]+[[:blank:]]+bytes[[:blank:]]+[0-9]+[[:blank:]]+)?drop' \
+          || printf '%s\n' "$l_ip6saddr" | grep -Eq 'ip6[[:blank:]]+daddr[[:blank:]]+!=[[:blank:]]+::1[[:blank:]]+ip6[[:blank:]]+saddr[[:blank:]]+::1[[:blank:]]+drop'; then
+          echo "ipv6_loopback_drop: ok"
+        else
+          echo "ipv6_loopback_drop: missing"
+        fi
+      else
+        echo "ipv6_loopback_drop: ipv6 disabled"
+      fi
     exit-status: 0
     stdout:
-    - '!/Manual test/'
+    - '/^loopback_accept: ok$/'
+    - '/^ipv4_loopback_drop: ok$/'
+    - '/^ipv6_loopback_drop: (ok|ipv6 disabled)$/'
     meta:
       server: 2
       workstation: NA

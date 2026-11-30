@@ -15,10 +15,11 @@ kernel-param:
 command:
   ptrace_scope:
     title: 1.5.2 | Ensure ptrace_scope is restricted | sysctl_configured
+    exec: |
+      /usr/lib/systemd/systemd-sysctl --cat-config | awk -F= -v keys="kernel.yama.ptrace_scope" 'NF > 1 {k = $1; sub(/^[ \t]*-?/, "", k); sub(/[ \t]+$/, "", k); gsub("/", ".", k); v = $2; gsub(/[ \t]/, "", v); last[k] = v} END {n = split(keys, K, " "); for (i = 1; i <= n; i++) print K[i] "=" last[K[i]]}'
     exit-status: 0
-    exec: 'grep "kernel\.yama\.ptrace_scope" /etc/sysctl.conf /etc/sysctl.d/* | cut -d ":" -f2'
     stdout:
-    - '/^kernel.yama.ptrace_scope(\s|)=(\s|)1/'
+    - '/^kernel\.yama\.ptrace_scope=1$/'
     meta:
       server: 1
       workstation: NA

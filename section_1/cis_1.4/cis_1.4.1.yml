@@ -17,10 +17,11 @@ file:
       CIS_ID:
       - 1.4.1
       NIST800-53R5: NA
+    {{ end }}
 command:
   grub_all_files_perms:
-    title: 1.4.1 | Ensure permissions on bootloader config are configured | all files in /boot/grub2
-    exec: find -L /boot/grub2/ -mindepth 1 -maxdepth 1 -type f \( -perm /0177 -o ! -user root -o ! -group root \) -exec stat -Lc '%n %#a %U:%G' {} +
+    title: 1.4.1 | Ensure permissions on bootloader config are configured | grub files in /boot
+    exec: find /boot -type f \( -name 'grub*' -o -name 'user.cfg' \) \( \( -path '/boot/efi/EFI*' -perm /0077 \) -o \( ! -path '/boot/efi/EFI*' -perm /0177 \) -o ! -user root -o ! -group root \) -exec stat -Lc '%n %#a %U:%G' {} +
     exit-status: 0
     stdout:
     - '!/./'
@@ -30,31 +31,5 @@ command:
       CIS_ID:
       - 1.4.1
       NIST800-53R5: NA
-    {{ end }}
-    {{ if not .Vars.amzn2023cis_legacy_boot }}
-command:
-  efi_boot_opts:
-    title: 1.4.1 | Ensure permissions on bootloader config are configured | /boot/efi mount options
-    exec: |
-      l_opts="$(awk '$1 !~ /^#/ && $2 == "/boot/efi" {print $4}' /etc/fstab)"
-      if [ -z "$l_opts" ]; then
-        echo "efi_not_in_fstab"
-      else
-        for l_opt in fmask=0077 uid=0 gid=0; do
-          echo ",$l_opts," | grep -q ",$l_opt," || echo "efi_missing: $l_opt"
-        done
-        echo "efi_options_checked"
-      fi
-    exit-status: 0
-    stdout:
-    - '/^(efi_not_in_fstab|efi_options_checked)$/'
-    - '!/^efi_missing: /'
-    meta:
-      server: 1
-      workstation: NA
-      CIS_ID:
-      - 1.4.1
-      NIST800-53R5: NA
-    {{ end }}
   {{ end }}
 {{ end }}

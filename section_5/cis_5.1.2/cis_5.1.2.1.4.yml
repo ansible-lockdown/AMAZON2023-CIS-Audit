@@ -6,6 +6,7 @@ service:
   systemd-journal-remote.socket:
     title: 5.1.2.1.4 | Ensure journald is not configured to receive logs from a remote client
     skip: {{ .Vars.amzn2023cis_system_is_log_server }}
+    skip-reason: the host is a log server (amzn2023cis_system_is_log_server)
     running: false
     enabled: false
     meta:
@@ -22,6 +23,7 @@ command:
   journald_socket_masked:
     title: 5.1.2.1.4 | Ensure journald is not configured to receive logs from a remote client
     skip: {{ .Vars.amzn2023cis_system_is_log_server }}
+    skip-reason: the host is a log server (amzn2023cis_system_is_log_server)
     exec: systemctl is-enabled systemd-journal-remote.socket
     exit-status: 1
     stdout:

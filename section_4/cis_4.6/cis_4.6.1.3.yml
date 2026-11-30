@@ -8,8 +8,8 @@ file:
     path: /etc/login.defs
     exists: true
     contents:
-    - '/^PASS_WARN_AGE\s*{{ .Vars.amzn2023cis_pass_warn_age }}/'
-    - '!/^PASS_WARN_AGE\s*[1-6]/'
+    - '/^\s*PASS_WARN_AGE\s+{{ .Vars.amzn2023cis_pass_warn_age }}\s*$/'
+    - '!/^\s*PASS_WARN_AGE\s+(-?[0-6]|-[0-9]+)\s*$/'
     meta:
       server: 1
       workstation: NA

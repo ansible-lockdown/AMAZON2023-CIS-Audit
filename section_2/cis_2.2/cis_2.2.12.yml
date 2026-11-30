@@ -3,10 +3,22 @@
 {{ if not .Vars.amzn2023cis_snmp_server }}
   {{ if .Vars.amzn2023cis_level_1 }}
     {{ if .Vars.amzn2023cis_rule_2_2_12 }}
-package:
+command:
   net-snmp:
     title: 2.2.12 | Ensure net-snmp is not installed or the snmpd service is not enabled
-    installed: false
+    exec: |
+      if rpm -q net-snmp >/dev/null 2>&1; then
+        l_state="$(systemctl is-enabled snmpd.service 2>/dev/null)"
+        case "$l_state" in
+          enabled*) echo "snmpd enabled: $l_state" ;;
+          *) echo "snmpd not enabled: ${l_state:-no unit file}" ;;
+        esac
+      else
+        echo "net-snmp not installed"
+      fi
+    exit-status: 0
+    stdout:
+    - '/^(net-snmp not installed|snmpd not enabled: .+)$/'
     meta:
       server: 1
       workstation: NA

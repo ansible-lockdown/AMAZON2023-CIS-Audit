@@ -20,7 +20,7 @@ amzn2023cis_section5: true
 amzn2023cis_section6: true
 
 amzn2023cis_selinux_disable: false
-amzn2023cis_selinux_enforce: true
+amzn2023cis_selinux_enforce: enforcing  # enforcing or permissive (1.6.1.5 is skipped unless enforcing)
 
 amzn2023cis_level_1: true
 amzn2023cis_level_2: true
@@ -415,7 +415,7 @@ amzn2023cis_sshd_logingracetime: 60
 
 
 # Note the following to understand precedence and layout
-amzn2023cis_sshd_allowusers: vagrant
+amzn2023cis_sshd_allowusers: ""
 amzn2023cis_sshd_allowgroups:
 amzn2023cis_sshd_denyusers: nobody
 amzn2023cis_sshd_denygroups:

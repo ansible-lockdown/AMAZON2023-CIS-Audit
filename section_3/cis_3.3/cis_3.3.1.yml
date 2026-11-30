@@ -31,7 +31,6 @@ kernel-param:
       - CM-6
       - CM-7
       - IA-5
-    {{ if .Vars.amzn2023cis_ipv6_required }}
   net.ipv6.conf.all.accept_source_route:
     title: 3.3.1 | Ensure source routed packets are not accepted | IPv6_all
     skip: {{ not .Discovered.ipv6_kernel }}
@@ -58,17 +57,16 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 3.3.1
-    {{ end }}
 command:
   sysctl_configured_3_3_1:
     title: 3.3.1 | Ensure source routed packets are not accepted | sysctl_configured
     exec: |
-      /usr/lib/systemd/systemd-sysctl --cat-config | awk -F= -v keys="net.ipv4.conf.all.accept_source_route net.ipv4.conf.default.accept_source_route{{ if and .Vars.amzn2023cis_ipv6_required .Discovered.ipv6_kernel }} net.ipv6.conf.all.accept_source_route net.ipv6.conf.default.accept_source_route{{ end }}" 'NF > 1 {k = $1; sub(/^[ \t]*-?/, "", k); sub(/[ \t]+$/, "", k); gsub("/", ".", k); v = $2; gsub(/[ \t]/, "", v); last[k] = v} END {n = split(keys, K, " "); for (i = 1; i <= n; i++) print K[i] "=" last[K[i]]}'
+      /usr/lib/systemd/systemd-sysctl --cat-config | awk -F= -v keys="net.ipv4.conf.all.accept_source_route net.ipv4.conf.default.accept_source_route{{ if .Discovered.ipv6_kernel }} net.ipv6.conf.all.accept_source_route net.ipv6.conf.default.accept_source_route{{ end }}" 'NF > 1 {k = $1; sub(/^[ \t]*-?/, "", k); sub(/[ \t]+$/, "", k); gsub("/", ".", k); v = $2; gsub(/[ \t]/, "", v); last[k] = v} END {n = split(keys, K, " "); for (i = 1; i <= n; i++) print K[i] "=" last[K[i]]}'
     exit-status: 0
     stdout:
     - '/^net\.ipv4\.conf\.all\.accept_source_route=0$/'
     - '/^net\.ipv4\.conf\.default\.accept_source_route=0$/'
-    {{ if and .Vars.amzn2023cis_ipv6_required .Discovered.ipv6_kernel }}
+    {{ if .Discovered.ipv6_kernel }}
     - '/^net\.ipv6\.conf\.all\.accept_source_route=0$/'
     - '/^net\.ipv6\.conf\.default\.accept_source_route=0$/'
     {{ end }}
