@@ -20,7 +20,7 @@ amzn2023cis_section5: true
 amzn2023cis_section6: true
 
 amzn2023cis_selinux_disable: false
-amzn2023cis_selinux_enforce: true
+amzn2023cis_selinux_enforce: enforcing  # enforcing or permissive (1.6.1.5 is skipped unless enforcing)
 
 amzn2023cis_level_1: true
 amzn2023cis_level_2: true
@@ -415,7 +415,7 @@ amzn2023cis_sshd_logingracetime: 60
 
 
 # Note the following to understand precedence and layout
-amzn2023cis_sshd_allowusers: vagrant
+amzn2023cis_sshd_allowusers: ""
 amzn2023cis_sshd_allowgroups:
 amzn2023cis_sshd_denyusers: nobody
 amzn2023cis_sshd_denygroups:
@@ -435,6 +435,16 @@ amzn2023cis_sudolog_location: "/var/log/sudo.log"
 amzn2023cis_sudo_timestamp_timeout: 15
 
 amzn2023cis_sugroup: nosugroup
+
+# 4.4.x authselect automation
+amzn2023cis_authselect_custom_profile_create: false
+amzn2023cis_authselect_custom_profile_select: false
+
+# 6.2.11 The role changes dot file modes and owners only when this is true
+amzn2023cis_dotperm_ansiblemanaged: false
+
+# 1.2.4 The role sets repo_gpgcheck in repo files only when this is true
+amzn2023cis_enable_repogpg: false
 
 # Session timeout setting file (TMOUT setting can be set in multiple files)
 # Timeout value is in seconds. (60 seconds * 10 = 600)
@@ -489,9 +499,9 @@ amzn2023cis_journal_trustedcertificatefile: "/etc/ssl/ca/trusted.pem"
 # amzn2023cis_journald_systemmaxuse is the max amount of disk space the logs will use
 amzn2023cis_journald_systemmaxuse: 10M
 # amzn2023cis_journald_systemkeepfree is the amount of disk space to keep free
-amzn2023cis_journald_systemkeepfree: 100G
+amzn2023cis_journald_systemkeepfree: 500M
 amzn2023cis_journald_runtimemaxuse: 10M
-amzn2023cis_journald_runtimekeepfree: 100G
+amzn2023cis_journald_runtimekeepfree: 50M
 # amzn2023cis_journald_MaxFileSec is how long in time to keep log files. Values are Xm, Xh, Xday, Xweek, Xmonth, Xyear, for example 2week is two weeks
 amzn2023cis_journald_maxfilesec: 1month
 

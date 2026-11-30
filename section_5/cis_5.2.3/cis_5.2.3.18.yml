@@ -4,16 +4,16 @@
 command:
   auditd_usermod_cnf:
     title: 5.2.3.18 | Ensure successful and unsuccessful attempts to use the usermod command are recorded | config
-    exec: grep usermod /etc/audit/rules.d/*.rules
+    exec: grep -h usermod /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/-a always,exit -F path=/usr/sbin/usermod -F perm=x -F auid>=1000 -F auid!=(unset|4294967295) -k usermod/'
+    - '/^\s*-a always,exit -F path=/usr/sbin/usermod -F perm=x -F auid>=1000 -F auid!=(unset|4294967295) -k usermod/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.3.18
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-2
       - AU-12
       - SI-5
@@ -28,7 +28,7 @@ command:
       workstation: NA
       CIS_ID:
       - 5.2.3.18
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-2
       - AU-12
       - SI-5

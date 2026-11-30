@@ -5,7 +5,7 @@
 command:
   sshd_access_limited:
     title: 4.2.4 | Ensure SSH access is limited
-    exec: grep -hEi "^\s*(Allow|Deny)(Users|Groups)\s" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
+    exec: grep -hEi "^\s*(Allow|Deny)(Users|Groups)\s" /etc/ssh/sshd_config {{ .Vars.amzn2023cis_sshd_config_file }} /etc/ssh/sshd_config.d/*.conf
     exit-status:
       or:
       - 0
@@ -13,23 +13,23 @@ command:
     stdout:
     - '/(?i)^\s*(Allow|Deny)(Users|Groups)\s+\S+/'
     {{ if .Vars.amzn2023cis_sshd_allowusers }}
-    - '/(?i)^\s*AllowUsers\s+{{ .Vars.amzn2023cis_sshd_allowusers }}/'
+    - '/(?i)^\s*AllowUsers\s+{{ .Vars.amzn2023cis_sshd_allowusers | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
     {{ end }}
     {{ if .Vars.amzn2023cis_sshd_allowgroups }}
-    - '/(?i)^\s*AllowGroups\s+{{ .Vars.amzn2023cis_sshd_allowgroups }}/'
+    - '/(?i)^\s*AllowGroups\s+{{ .Vars.amzn2023cis_sshd_allowgroups | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
     {{ end }}
     {{ if .Vars.amzn2023cis_sshd_denyusers }}
-    - '/(?i)^\s*DenyUsers\s+{{ .Vars.amzn2023cis_sshd_denyusers }}/'
+    - '/(?i)^\s*DenyUsers\s+{{ .Vars.amzn2023cis_sshd_denyusers | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
     {{ end }}
     {{ if .Vars.amzn2023cis_sshd_denygroups }}
-    - '/(?i)^\s*DenyGroups\s+{{ .Vars.amzn2023cis_sshd_denygroups }}/'
+    - '/(?i)^\s*DenyGroups\s+{{ .Vars.amzn2023cis_sshd_denygroups | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
     {{ end }}
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.2.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - MP-2
   {{ end }}

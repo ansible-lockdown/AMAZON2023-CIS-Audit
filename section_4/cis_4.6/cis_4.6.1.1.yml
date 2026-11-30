@@ -16,7 +16,26 @@ file:
       workstation: NA
       CIS_ID:
       - 4.6.1.1
-      NISTSP800-53-R5:
+      NIST800-53R5:
+      - CM-1
+      - CM-2
+      - CM-6
+      - CM-7
+      - IA-5
+command:
+  shadow_passwd_max_days:
+    title: 4.6.1.1 | Ensure password expiration is 365 days or less | users
+    exec: |
+      awk -F: '/^[^:]+:[^!*]/ && ($5 == "" || $5 < 0 || $5 > {{ .Vars.amzn2023cis_pass_max_days }}) {print $1 ":" $5}' /etc/shadow
+    exit-status: 0
+    stdout:
+    - '!/./'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 4.6.1.1
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6

@@ -14,13 +14,12 @@ command:
     {{ range .Vars.amzn2023cis_time_synchronization_servers }}
     - '/^(server|pool)\s{{ . }}/'
     {{ end }}
-    skip: false
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 2.1.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
       - AU-12
   {{ end }}

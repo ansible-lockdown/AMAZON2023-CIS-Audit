@@ -5,13 +5,9 @@
 command:
   home_dirs_exist:
     title: 6.2.10 | Ensure local interactive user home directories are configured | exist
-    exec: "set -o pipefail; pwck -r | grep -P \"^user '(?P<user>.*)': directory '(?P<dir>.*)' does not exist$\""
+    exec: "getent passwd | awk -F: '$3 >= 1000 && $3 < 65534 && $7 !~ /(nologin|false)$/ { print $1 \" \" $6 }' | while read user dir; do [ -d \"$dir\" ] || echo \"home dir $dir for $user does not exist\"; done; true"
     timeout: {{ .Vars.timeout_ms }}
-    exit-status:
-      or:
-      - 0
-      - 1
-      - 2
+    exit-status: 0
     stdout:
     - '!/./'
     meta:
@@ -19,7 +15,7 @@ command:
       workstation: NA
       CIS_ID:
       - 6.2.10
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6
@@ -37,7 +33,7 @@ command:
       workstation: NA
       CIS_ID:
       - 6.2.10
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6
@@ -55,7 +51,7 @@ command:
       workstation: NA
       CIS_ID:
       - 6.2.10
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6

@@ -15,7 +15,7 @@ command:
       workstation: NA
       CIS_ID:
       - 3.4.2.6
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CA-9
     {{ end }}
   {{ end }}

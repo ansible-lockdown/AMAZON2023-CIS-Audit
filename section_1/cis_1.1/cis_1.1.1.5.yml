@@ -8,23 +8,22 @@ command:
     exit-status: 0
     exec: "modprobe -n -v jffs2 | grep -E '(jffs2|install)'"
     stdout:
-    - install /bin/true
+    - '/install /bin/(true|false)/'
     meta:
       server: 1
       workstation: NA
       CIS_ID: 1.1.1.5
-      NISTSP800-53-R5: CM-7
-file:
+      NIST800-53R5: CM-7
   blacklist_jffs2:
     title: 1.1.1.5 | Ensure mounting of jffs2 filesystems is disabled | blacklist
-    exists: true
-    path: /etc/modprobe.d/blacklist.conf
-    contents:
-    - '/^blacklist jffs2/'
+    exec: "modprobe --showconfig | grep -E '^[[:blank:]]*blacklist[[:blank:]]+jffs2([[:blank:]]|$)'"
+    exit-status: 0
+    stdout:
+    - '/^\s*blacklist\s+jffs2(\s|$)/'
     meta:
       server: 1
       workstation: NA
       CIS_ID: 1.1.1.5
-      NISTSP800-53-R5: CM-7
+      NIST800-53R5: CM-7
   {{ end }}
 {{ end }}

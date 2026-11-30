@@ -8,23 +8,22 @@ command:
     exit-status: 0
     exec: "modprobe -n -v squashfs | grep -E '(squashfs|install)'"
     stdout:
-    - install /bin/true
+    - '/install /bin/(true|false)/'
     meta:
       server: 2
       workstation: NA
       CIS_ID: 1.1.1.1
-      NISTSP800-53-R5: CM-7
-file:
+      NIST800-53R5: CM-7
   blacklist_squashfs:
     title: 1.1.1.1 | Ensure mounting of squashfs filesystems is disabled | blacklist
-    exists: true
-    path: /etc/modprobe.d/blacklist.conf
-    contents:
-    - '/^blacklist squashfs/'
+    exec: "modprobe --showconfig | grep -E '^[[:blank:]]*blacklist[[:blank:]]+squashfs([[:blank:]]|$)'"
+    exit-status: 0
+    stdout:
+    - '/^\s*blacklist\s+squashfs(\s|$)/'
     meta:
       server: 2
       workstation: NA
       CIS_ID: 1.1.1.1
-      NISTSP800-53-R5: CM-7
+      NIST800-53R5: CM-7
   {{ end }}
 {{ end }}

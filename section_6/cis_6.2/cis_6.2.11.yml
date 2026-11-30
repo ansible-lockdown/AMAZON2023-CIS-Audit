@@ -15,7 +15,7 @@ command:
       workstation: NA
       CIS_ID:
       - 6.2.11
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6
@@ -33,7 +33,46 @@ command:
       workstation: NA
       CIS_ID:
       - 6.2.11
-      NISTSP800-53-R5:
+      NIST800-53R5:
+      - CM-1
+      - CM-2
+      - CM-6
+      - CM-7
+      - IA-5
+  dot_files_access:
+    title: 6.2.11 | Ensure local interactive user dot files access is configured | mode and ownership
+    skip: {{ not .Vars.amzn2023cis_dotperm_ansiblemanaged }}
+    skip-reason: dot file permissions are not managed by the role (amzn2023cis_dotperm_ansiblemanaged)
+    exec: |
+      l_valid_shells="^($(awk -F/ '$NF != "nologin" {print}' /etc/shells | sed -rn '/^\//p' | paste -s -d '|' - ))$"
+      awk -v pat="$l_valid_shells" -F: '$(NF) ~ pat { print $1 " " $(NF-1) }' /etc/passwd | while read -r l_user l_home; do
+        [ -d "$l_home" ] || continue
+        l_group="$(id -gn "$l_user")"
+        find "$l_home" -xdev -type f -name '.*' 2>/dev/null | while IFS= read -r l_hdfile; do
+          case "$(basename "$l_hdfile")" in
+            .forward|.rhost|.rhosts) continue ;;
+            .netrc|.bash_history) l_mask=0177 ;;
+            *) l_mask=0133 ;;
+          esac
+          stat -Lc '%#a %U %G' "$l_hdfile" | while read -r l_mode l_owner l_gowner; do
+            [ $(( l_mode & l_mask )) -gt 0 ] && echo "FAIL: $l_hdfile is mode $l_mode"
+            [ "$l_owner" != "$l_user" ] && echo "FAIL: $l_hdfile is owned by $l_owner"
+            [ "$l_gowner" != "$l_group" ] && echo "FAIL: $l_hdfile is group owned by $l_gowner"
+          done
+        done
+      done
+      echo "scan_done"
+    timeout: {{ .Vars.timeout_ms }}
+    exit-status: 0
+    stdout:
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 6.2.11
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6

@@ -4,7 +4,7 @@
   {{ if .Vars.amzn2023cis_level_1 }}
     {{ if eq .Vars.amzn2023cis_rsync_server "remove" }}
 package:
-  rsync:
+  rsync-daemon:
     title: 2.2.18 | Ensure rsync-daemon is not installed or the rsyncd service is masked | Package
     installed: false
     meta:
@@ -12,23 +12,31 @@ package:
       workstation: NA
       CIS_ID:
       - 2.2.18
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-6
       - CM-7
     {{ end }}
     {{ if eq .Vars.amzn2023cis_rsync_server "mask" }}
-service:
-  rsync:
-    title: 2.2.18 | Ensure rsync-daemon is not installed or the rsyncd service is masked | Service
-    enabled: false
-    running: false
-    skip: false
+command:
+  rsyncd_masked:
+    title: 2.2.18 | Ensure rsync-daemon is not installed or the rsyncd service is masked | masked
+    exec: |
+      if rpm -q rsync-daemon >/dev/null 2>&1; then
+        for l_unit in rsyncd.service; do
+          echo "$l_unit: $(systemctl is-enabled "$l_unit" 2>/dev/null)"
+        done
+      else
+        echo "rsync-daemon not installed"
+      fi
+    exit-status: 0
+    stdout:
+    - '/^(rsync-daemon not installed|rsyncd\.service: masked)$/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 2.2.18
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-6
       - CM-7
     {{ end }}

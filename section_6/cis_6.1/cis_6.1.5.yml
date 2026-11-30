@@ -2,19 +2,21 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_6_1_5 }}
-command:
+file:
   group-_perms:
     title: 6.1.5 | Ensure permissions on /etc/group- are configured
-    exec:  stat -L -c "%a %U %G" /etc/group-
-    exit-status: 0
-    stdout:
-    -  '/6[0,4][0,4] root root/'
+    path: /etc/group-
+    exists: true
+    mode:
+      match-regexp: '^0[0246][04][04]$'
+    owner: root
+    group: root
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 6.1.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - MP-2
   {{ end }}

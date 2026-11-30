@@ -13,7 +13,7 @@ package:
       workstation: NA
       CIS_ID:
       - 2.2.9
-      NISTSP800-53-R5: CM-7
+      NIST800-53R5: CM-7
       {{ end }}
       {{ if not .Vars.amzn2023cis_imap_server }}
   cyrus-imapd:
@@ -24,7 +24,7 @@ package:
       workstation: NA
       CIS_ID:
       - 2.2.9
-      NISTSP800-53-R5: CM-7
+      NIST800-53R5: CM-7
       {{ end }}
     {{ end }}
   {{ end }}

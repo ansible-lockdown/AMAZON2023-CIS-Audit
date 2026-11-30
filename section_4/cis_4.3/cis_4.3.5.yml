@@ -5,16 +5,18 @@
 command:
   sudo_timeout:
     title: 4.3.5 | Ensure sudo authentication timeout is configured correctly
-    exec: grep -rP "timestamp_timeout=\K[0-9]*" /etc/sudoers*
+    exec: |
+      grep -rhoPi -- '^[^#\n\r]*timestamp_timeout\h*=\h*\K-?[0-9.]+' /etc/sudoers /etc/sudoers.d/ | awk '{ if ($1 < 0 || $1 > 15) print "FAIL: timestamp_timeout=" $1 }'
+      echo "scan_done"
     exit-status: 0
     stdout:
-    - '!/timestamp_timeout=(-1|1[6-9]|[2-9][0-9]|[1-9][0-9]{2,})/'
-    - '/timestamp_timeout=([5-9]|1[0-5])/'
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.3.5
-      NISTSP800-53-R5: AC-6
+      NIST800-53R5: AC-6
   {{ end }}
 {{ end }}

@@ -3,18 +3,20 @@
 {{ if .Vars.amzn2023cis_level_2 }}
   {{ if .Vars.amzn2023cis_rule_3_4_2_3 }}
 command:
-  nftables_base_chain_manual:
-    title: 3.4.2.3 | Ensure nftables base chains exist | Manual Check Required
-    exec: echo "Manual test"
+  nftables_base_chains:
+    title: 3.4.2.3 | Ensure nftables base chains exist
+    exec: nft list ruleset
     exit-status: 0
     stdout:
-    - '!/Manual test/'
+    - '/type filter hook input /'
+    - '/type filter hook forward /'
+    - '/type filter hook output /'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 3.4.2.3
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CA-9
       - SC-7
   {{ end }}

@@ -11,7 +11,7 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 3.3.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
   net.ipv4.conf.default.log_martians:
     title: 3.3.4 | Ensure suspicious packets are logged | default
@@ -21,7 +21,23 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 3.3.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
+      - AU-3
+command:
+  sysctl_configured_3_3_4:
+    title: 3.3.4 | Ensure suspicious packets are logged | sysctl_configured
+    exec: |
+      /usr/lib/systemd/systemd-sysctl --cat-config | awk -F= -v keys="net.ipv4.conf.all.log_martians net.ipv4.conf.default.log_martians" 'NF > 1 {k = $1; sub(/^[ \t]*-?/, "", k); sub(/[ \t]+$/, "", k); gsub("/", ".", k); v = $2; gsub(/[ \t]/, "", v); last[k] = v} END {n = split(keys, K, " "); for (i = 1; i <= n; i++) print K[i] "=" last[K[i]]}'
+    exit-status: 0
+    stdout:
+    - '/^net\.ipv4\.conf\.all\.log_martians=1$/'
+    - '/^net\.ipv4\.conf\.default\.log_martians=1$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 3.3.4
+      NIST800-53R5:
       - AU-3
   {{ end }}
 {{ end }}

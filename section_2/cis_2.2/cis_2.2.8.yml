@@ -1,27 +1,40 @@
 ---
 
-{{ if not .Vars.amzn2023cis_httpd_server }}
-  {{ if .Vars.amzn2023cis_level_1 }}
-    {{ if .Vars.amzn2023cis_rule_2_2_8 }}
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_2_2_8 }}
 package:
   httpd:
     title: 2.2.8 | Ensure a web server is not installed | httpd
+    skip: {{ .Vars.amzn2023cis_httpd_server }}
+    skip-reason: amzn2023cis_httpd_server is true, httpd is required
     installed: false
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 2.2.8
-      NISTSP800-53-R5: CM-7
+      NIST800-53R5: CM-7
   nginx:
     title: 2.2.8 | Ensure a web server is not installed | nginx
+    skip: {{ .Vars.amzn2023cis_nginx_server }}
+    skip-reason: amzn2023cis_nginx_server is true, nginx is required
     installed: false
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 2.2.8
-      NISTSP800-53-R5: CM-7
-    {{ end }}
+      NIST800-53R5: CM-7
+  nginx-plus:
+    title: 2.2.8 | Ensure a web server is not installed | nginx-plus
+    skip: {{ .Vars.amzn2023cis_nginx_server }}
+    skip-reason: amzn2023cis_nginx_server is true, nginx is required
+    installed: false
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 2.2.8
+      NIST800-53R5: CM-7
   {{ end }}
 {{ end }}

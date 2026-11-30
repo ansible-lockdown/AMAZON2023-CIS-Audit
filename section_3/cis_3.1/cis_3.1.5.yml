@@ -8,26 +8,25 @@ command:
     exit-status: 0
     exec: "modprobe -n -v tipc | grep -E '(tipc|install)'"
     stdout:
-    - install /bin/true
+    - '/install /bin/(true|false)/'
     meta:
       server: 2
       workstation: NA
       CIS_ID: 3.1.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - SI-4
       - CM-7
-file:
   blacklist_tipc:
     title: 3.1.5 | Ensure TIPC is disabled | blacklist
-    exists: true
-    path: /etc/modprobe.d/blacklist.conf
-    contents:
-    - '/^blacklist tipc/'
+    exec: "modprobe --showconfig | grep -E '^[[:blank:]]*blacklist[[:blank:]]+tipc([[:blank:]]|$)'"
+    exit-status: 0
+    stdout:
+    - '/^\s*blacklist\s+tipc(\s|$)/'
     meta:
       server: 2
       workstation: NA
       CIS_ID: 3.1.5
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - SI-4
       - CM-7
   {{ end }}

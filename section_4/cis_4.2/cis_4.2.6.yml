@@ -2,20 +2,19 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_4_2_6 }}
-file:
+command:
   sshd_config_pam_enable:
     title: 4.2.6 | Ensure SSH PAM is enabled
-    path: /etc/ssh/sshd_config
-    exists: true
-    contents:
-    - '/^UsePAM yes/'
-    - '!/^UsePAM no/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^usepam\s'
+    exit-status: 0
+    stdout:
+    - '/^usepam yes$/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.2.6
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6

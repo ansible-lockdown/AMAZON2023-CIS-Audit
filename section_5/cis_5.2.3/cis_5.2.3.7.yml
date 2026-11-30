@@ -4,34 +4,86 @@
 command:
   auditd_access_cnf:
     title: 5.2.3.7 | Ensure unsuccessful file access attempts are collected | conf check
-    exec: grep access /etc/audit/rules.d/*.rules
+    exec: |
+      command -v ausyscall >/dev/null 2>&1 || { echo "ausyscall not found"; exit 1; }
+      l_arch_scs="$(ausyscall --dump | awk '{print $2}')"
+      l_rules="$(cat /etc/audit/rules.d/*.rules)" || exit 1
+      for l_arch in b64 b32; do
+        for l_exit in EACCES EPERM; do
+          for l_sc in creat open openat truncate ftruncate; do
+            if ! printf '%s\n' "$l_arch_scs" | grep -qx -- "$l_sc"; then
+              echo "$l_arch $l_exit -S $l_sc: not on this arch"
+            elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a always,exit -F arch=$l_arch -S ([a-z0-9_]+,)*$l_sc(,[a-z0-9_]+)* -F exit=-$l_exit -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)access([[:space:]]|\$)"; then
+              echo "$l_arch $l_exit -S $l_sc: ok"
+            else
+              echo "$l_arch $l_exit -S $l_sc: missing"
+            fi
+          done
+        done
+      done
+      printf '%s\n' "$l_rules" | grep -F -- 'access'
     exit-status: 0
     stdout:
-    - '/-a always,exit -F arch=b32 -S creat,open,openat,truncate,ftruncate -F exit=-EACCES -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
-    - '/-a always,exit -F arch=b32 -S creat,open,openat,truncate,ftruncate -F exit=-EPERM -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
-    - '/-a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EACCES -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
-    - '/-a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EPERM -F auid>=1000 -F auid!=(unset|4294967295) -k access/'
+    - '!/: missing$/'
+    - '/^b64 EACCES -S openat: ok$/'
+    - '/^b64 EACCES -S truncate: ok$/'
+    - '/^b64 EACCES -S ftruncate: ok$/'
+    - '/^b64 EPERM -S openat: ok$/'
+    - '/^b64 EPERM -S truncate: ok$/'
+    - '/^b64 EPERM -S ftruncate: ok$/'
+    - '/^b32 EACCES -S openat: ok$/'
+    - '/^b32 EACCES -S truncate: ok$/'
+    - '/^b32 EACCES -S ftruncate: ok$/'
+    - '/^b32 EPERM -S openat: ok$/'
+    - '/^b32 EPERM -S truncate: ok$/'
+    - '/^b32 EPERM -S ftruncate: ok$/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.3.7
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
   auditd_access_live:
     title: 5.2.3.7 | Ensure unsuccessful file access attempts are collected | running
-    exec: auditctl -l | grep access
+    exec: |
+      command -v ausyscall >/dev/null 2>&1 || { echo "ausyscall not found"; exit 1; }
+      l_arch_scs="$(ausyscall --dump | awk '{print $2}')"
+      l_rules="$(auditctl -l)" || exit 1
+      for l_arch in b64 b32; do
+        for l_exit in EACCES EPERM; do
+          for l_sc in creat open openat truncate ftruncate; do
+            if ! printf '%s\n' "$l_arch_scs" | grep -qx -- "$l_sc"; then
+              echo "$l_arch $l_exit -S $l_sc: not on this arch"
+            elif printf '%s\n' "$l_rules" | grep -Eq -- "^-a always,exit -F arch=$l_arch -S ([a-z0-9_]+,)*$l_sc(,[a-z0-9_]+)* -F exit=-$l_exit -F auid>=1000 -F auid!=-1 -F key=access\$"; then
+              echo "$l_arch $l_exit -S $l_sc: ok"
+            else
+              echo "$l_arch $l_exit -S $l_sc: missing"
+            fi
+          done
+        done
+      done
+      printf '%s\n' "$l_rules" | grep -F -- 'access'
     exit-status: 0
     stdout:
-    - '-a always,exit -F arch=b32 -S open,creat,truncate,ftruncate,openat -F exit=-EACCES -F auid>=1000 -F auid!=-1 -F key=access'
-    - '-a always,exit -F arch=b32 -S open,creat,truncate,ftruncate,openat -F exit=-EPERM -F auid>=1000 -F auid!=-1 -F key=access'
-    - '-a always,exit -F arch=b64 -S open,truncate,ftruncate,creat,openat -F exit=-EACCES -F auid>=1000 -F auid!=-1 -F key=access'
-    - '-a always,exit -F arch=b64 -S open,truncate,ftruncate,creat,openat -F exit=-EPERM -F auid>=1000 -F auid!=-1 -F key=access'
+    - '!/: missing$/'
+    - '/^b64 EACCES -S openat: ok$/'
+    - '/^b64 EACCES -S truncate: ok$/'
+    - '/^b64 EACCES -S ftruncate: ok$/'
+    - '/^b64 EPERM -S openat: ok$/'
+    - '/^b64 EPERM -S truncate: ok$/'
+    - '/^b64 EPERM -S ftruncate: ok$/'
+    - '/^b32 EACCES -S openat: ok$/'
+    - '/^b32 EACCES -S truncate: ok$/'
+    - '/^b32 EACCES -S ftruncate: ok$/'
+    - '/^b32 EPERM -S openat: ok$/'
+    - '/^b32 EPERM -S truncate: ok$/'
+    - '/^b32 EPERM -S ftruncate: ok$/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.3.7
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
 {{ end }}

@@ -11,7 +11,7 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 3.3.7
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6
@@ -25,7 +25,27 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 3.3.7
-      NISTSP800-53-R5:
+      NIST800-53R5:
+      - CM-1
+      - CM-2
+      - CM-6
+      - CM-7
+      - IA-5
+command:
+  sysctl_configured_3_3_7:
+    title: 3.3.7 | Ensure Reverse Path Filtering is enabled | sysctl_configured
+    exec: |
+      /usr/lib/systemd/systemd-sysctl --cat-config | awk -F= -v keys="net.ipv4.conf.all.rp_filter net.ipv4.conf.default.rp_filter" 'NF > 1 {k = $1; sub(/^[ \t]*-?/, "", k); sub(/[ \t]+$/, "", k); gsub("/", ".", k); v = $2; gsub(/[ \t]/, "", v); last[k] = v} END {n = split(keys, K, " "); for (i = 1; i <= n; i++) print K[i] "=" last[K[i]]}'
+    exit-status: 0
+    stdout:
+    - '/^net\.ipv4\.conf\.all\.rp_filter=1$/'
+    - '/^net\.ipv4\.conf\.default\.rp_filter=1$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 3.3.7
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6

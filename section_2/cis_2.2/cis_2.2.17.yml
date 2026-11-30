@@ -12,41 +12,32 @@ package:
       workstation: NA
       CIS_ID:
       - 2.2.17
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-6
       - CM-7
     {{ end }}
     {{ if eq .Vars.amzn2023cis_rpc_server "mask" }}
-service:
-  rpcbind:
-    title: 2.2.17 | Ensure rpcbind is not installed or the rpcbind services are masked | masked
-    enabled: false
-    running: false
-    skip: false
-    meta:
-      server: 1
-      workstation: NA
-      CIS_ID:
-      - 2.2.17
-      NISTSP800-53-R5:
-      - CM-6
-      - CM-7
 command:
-  rpcbind.socket:
+  rpcbind_masked:
     title: 2.2.17 | Ensure rpcbind is not installed or the rpcbind services are masked | masked
-    exec: systemctl is-enabled rpcbind.socket
-    exit-status:
-      or:
-      - 0
-      - 1
+    exec: |
+      if rpm -q rpcbind >/dev/null 2>&1; then
+        for l_unit in rpcbind.service rpcbind.socket; do
+          echo "$l_unit: $(systemctl is-enabled "$l_unit" 2>/dev/null)"
+        done
+      else
+        echo "rpcbind not installed"
+      fi
+    exit-status: 0
     stdout:
-    - '/^masked/'
+    - '/^(rpcbind not installed|rpcbind\.service: masked)$/'
+    - '/^(rpcbind not installed|rpcbind\.socket: masked)$/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 2.2.17
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-6
       - CM-7
     {{ end }}

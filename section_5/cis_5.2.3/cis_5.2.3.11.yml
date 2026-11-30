@@ -4,18 +4,18 @@
 command:
   auditd_sessions_cnf:
     title: 5.2.3.11 | Ensure session initiation information is collected | conf check
-    exec: grep session /etc/audit/rules.d/*.rules
+    exec: grep -h session /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '-w /var/run/utmp -p wa -k session'
-    - '-w /var/log/wtmp -p wa -k session'
-    - '-w /var/log/btmp -p wa -k session'
+    - '/^\s*-w /var/run/utmp -p wa -k session/'
+    - '/^\s*-w /var/log/wtmp -p wa -k session/'
+    - '/^\s*-w /var/log/btmp -p wa -k session/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.3.11
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
   auditd_session_live:
     title: 5.2.3.11 | Ensure session initiation information is collected | running
@@ -30,6 +30,6 @@ command:
       workstation: NA
       CIS_ID:
       - 5.2.3.11
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
 {{ end }}

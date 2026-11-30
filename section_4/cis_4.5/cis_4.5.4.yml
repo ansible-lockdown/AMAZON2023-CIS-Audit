@@ -15,7 +15,7 @@ file:
       workstation: NA
       CIS_ID:
       - 4.5.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - IA-5
   system-auth_algorithm:
     title: 4.5.4 | Ensure password hashing algorithm is SHA-512 | system-auth
@@ -29,7 +29,7 @@ file:
       workstation: NA
       CIS_ID:
       - 4.5.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - IA-5
   libuser_algorithm:
     title: 4.5.4 | Ensure password hashing algorithm is SHA-512 | libuser.conf
@@ -42,7 +42,7 @@ file:
       workstation: NA
       CIS_ID:
       - 4.5.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - IA-5
   login_defs_algorithm:
     title: 4.5.4 | Ensure password hashing algorithm is SHA-512 | login.defs
@@ -55,7 +55,7 @@ file:
       workstation: NA
       CIS_ID:
       - 4.5.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - IA-5
   {{ end }}
 {{ end }}

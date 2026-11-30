@@ -14,7 +14,7 @@ command:
       workstation: NA
       CIS_ID:
       - 4.6.1.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6
@@ -31,7 +31,7 @@ command:
       workstation: NA
       CIS_ID:
       - 4.6.1.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6

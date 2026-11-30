@@ -3,18 +3,18 @@
 {{ if .Vars.amzn2023cis_level_2 }}
   {{ if .Vars.amzn2023cis_rule_3_4_2_2 }}
 command:
-  nftables_table_list_manual:
-    title: 3.4.2.2 | Ensure at least one nftables table exists | Manual Check Required
-    exec: echo "Manual test"
+  nftables_table_list:
+    title: 3.4.2.2 | Ensure at least one nftables table exists
+    exec: nft list tables
     exit-status: 0
     stdout:
-    - '!/Manual test/'
+    - '/^table [a-z0-9]+ [^ ]+/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 3.4.2.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CA-9
   {{ end }}
 {{ end }}

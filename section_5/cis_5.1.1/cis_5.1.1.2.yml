@@ -12,7 +12,7 @@ service:
       workstation: NA
       CIS_ID:
       - 5.1.1.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
       - AU-12
       - SI-5

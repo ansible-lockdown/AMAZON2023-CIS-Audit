@@ -12,17 +12,14 @@ command:
       - 1
     stdout:
     - '/^custom\/.*/'
-    {{ if and .Vars.amzn2023cis_authselect_custom_profile_create .Vars.amzn2023cis_authselect_custom_profile_select }}
-    skip: false
-    {{ else }}
-    skip: true
-    {{ end }}
+    skip: {{ not (and .Vars.amzn2023cis_authselect_custom_profile_create .Vars.amzn2023cis_authselect_custom_profile_select) }}
+    skip-reason: custom authselect profile is not created and selected by the role (amzn2023cis_authselect_custom_profile_create and amzn2023cis_authselect_custom_profile_select)
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.4.1
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CI-5
   {{ end }}
 {{ end }}

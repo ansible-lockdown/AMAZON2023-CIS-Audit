@@ -4,32 +4,68 @@
 command:
   auditd_module_cnf:
     title: 5.2.3.19 | Ensure kernel module loading unloading and modification is collected | conf check
-    exec: grep modules /etc/audit/rules.d/*.rules
+    exec: |
+      command -v ausyscall >/dev/null 2>&1 || { echo "ausyscall not found"; exit 1; }
+      l_arch_scs="$(ausyscall --dump | awk '{print $2}')"
+      l_rules="$(cat /etc/audit/rules.d/*.rules)" || exit 1
+      for l_arch in b64; do
+        for l_sc in init_module finit_module delete_module create_module query_module; do
+          if ! printf '%s\n' "$l_arch_scs" | grep -qx -- "$l_sc"; then
+            echo "$l_arch -S $l_sc: not on this arch"
+          elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a always,exit -F arch=$l_arch -S ([a-z0-9_]+,)*$l_sc(,[a-z0-9_]+)* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)kernel_modules([[:space:]]|\$)"; then
+            echo "$l_arch -S $l_sc: ok"
+          else
+            echo "$l_arch -S $l_sc: missing"
+          fi
+        done
+      done
+      printf '%s\n' "$l_rules" | grep -F -- 'kernel_modules'
     exit-status: 0
     stdout:
-    - '/-a always,exit (-S all )?-F path=/usr/bin/kmod -F perm=x -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)kernel_modules/'
-    - '/-a always,exit -F arch=b64 -S [a-z0-9_,]*(init_module|finit_module|delete_module|create_module|query_module)[a-z0-9_,]* -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)kernel_modules/'
+    - '!/: missing$/'
+    - '/^b64 -S init_module: ok$/'
+    - '/^b64 -S finit_module: ok$/'
+    - '/^b64 -S delete_module: ok$/'
+    - '/^\s*-a always,exit (-S all )?-F path=/usr/bin/kmod -F perm=x -F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)kernel_modules/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.3.19
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
       - CM-6
   auditd_admin_module_live:
     title: 5.2.3.19 | Ensure kernel module loading unloading and modification is collected | running
-    exec: auditctl -l | grep modules
+    exec: |
+      command -v ausyscall >/dev/null 2>&1 || { echo "ausyscall not found"; exit 1; }
+      l_arch_scs="$(ausyscall --dump | awk '{print $2}')"
+      l_rules="$(auditctl -l)" || exit 1
+      for l_arch in b64; do
+        for l_sc in init_module finit_module delete_module create_module query_module; do
+          if ! printf '%s\n' "$l_arch_scs" | grep -qx -- "$l_sc"; then
+            echo "$l_arch -S $l_sc: not on this arch"
+          elif printf '%s\n' "$l_rules" | grep -Eq -- "^-a always,exit -F arch=$l_arch -S ([a-z0-9_]+,)*$l_sc(,[a-z0-9_]+)* -F auid>=1000 -F auid!=-1 -F key=kernel_modules\$"; then
+            echo "$l_arch -S $l_sc: ok"
+          else
+            echo "$l_arch -S $l_sc: missing"
+          fi
+        done
+      done
+      printf '%s\n' "$l_rules" | grep -F -- 'kernel_modules'
     exit-status: 0
     stdout:
+    - '!/: missing$/'
+    - '/^b64 -S init_module: ok$/'
+    - '/^b64 -S finit_module: ok$/'
+    - '/^b64 -S delete_module: ok$/'
     - '-a always,exit -S all -F path=/usr/bin/kmod -F perm=x -F auid>=1000 -F auid!=-1 -F key=kernel_modules'
-    - '-a always,exit -F arch=b64 -S create_module,init_module,delete_module,query_module,finit_module -F auid>=1000 -F auid!=-1 -F key=kernel_modules'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.3.19
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-3
       - CM-6
 {{ end }}

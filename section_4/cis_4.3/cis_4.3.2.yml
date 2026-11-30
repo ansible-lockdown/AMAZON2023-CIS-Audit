@@ -14,7 +14,7 @@ command:
       workstation: NA
       CIS_ID:
       - 4.3.2
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
   pty_sudoers_d:
     title: 4.3.2 | Ensure sudo commands use pty | !use_pty not set
     exec: grep -rPi -- '^\h*Defaults\h+([^#\n\r]+,\h*)?!use_pty\b' /etc/sudoers /etc/sudoers.d/
@@ -26,6 +26,6 @@ command:
       workstation: NA
       CIS_ID:
       - 4.3.2
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
   {{ end }}
 {{ end }}

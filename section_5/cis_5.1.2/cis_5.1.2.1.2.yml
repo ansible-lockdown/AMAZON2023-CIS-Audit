@@ -5,18 +5,20 @@
 file:
   /etc/systemd/journal-upload.conf:
     title: 5.1.2.1.2 | Ensure systemd-journal-remote is configured
+    skip: {{ .Vars.amzn2023cis_system_is_log_server }}
+    skip-reason: the host is a log server (amzn2023cis_system_is_log_server)
     exists: true
     contents:
     - '/^URL=/'
-    - '/ServerKeyFile=.*.pem'
-    - '/ServerCertificateFile=.*.pem'
-    - '/TrustedCertificateFile=.*.pem'
+    - '/^\s*ServerKeyFile=.*\.pem/'
+    - '/^\s*ServerCertificateFile=.*\.pem/'
+    - '/^\s*TrustedCertificateFile=.*\.pem/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 5.1.2.1.2
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-2
       - AU-7
       - AU-12

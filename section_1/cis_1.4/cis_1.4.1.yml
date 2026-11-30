@@ -9,28 +9,27 @@ file:
     exists: true
     owner: root
     group: root
-    mode: '0600'
+    mode:
+      match-regexp: '^0[0246]00$'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 1.4.1
-      NISTSP800-53-R5: NA
+      NIST800-53R5: NA
     {{ end }}
-    {{ if not .Vars.amzn2023cis_legacy_boot }}
 command:
-  check_efi mount_opts:
-    title: 1.4.1 | Ensure permissions on bootloader config are configured | efi mount check
-    exec: grep /boot/efi /etc/fstab
+  grub_all_files_perms:
+    title: 1.4.1 | Ensure permissions on bootloader config are configured | grub files in /boot
+    exec: find /boot -type f \( -name 'grub*' -o -name 'user.cfg' \) \( \( -path '/boot/efi/EFI*' -perm /0077 \) -o \( ! -path '/boot/efi/EFI*' -perm /0177 \) -o ! -user root -o ! -group root \) -exec stat -Lc '%n %#a %U:%G' {} +
     exit-status: 0
     stdout:
-    - '/.*\s/boot/efi vfat defaults,noatime,uid=0,gid=0,umask=0027,fmask=0077,shortname=winnt,x-systemd.automount /'
+    - '!/./'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 1.4.1
-      NISTSP800-53-R5: NA
-    {{ end }}
+      NIST800-53R5: NA
   {{ end }}
 {{ end }}

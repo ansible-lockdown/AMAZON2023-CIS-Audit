@@ -2,20 +2,19 @@
 
 {{ if .Vars.amzn2023cis_level_2 }}
   {{ if .Vars.amzn2023cis_rule_4_2_13 }}
-file:
+command:
   sshd_config_tcpforward:
     title: 4.2.13 | Ensure SSH AllowTcpForwarding is disabled
-    path: /etc/ssh/sshd_config
-    exists: true
-    contents:
-    - '/^AllowTcpForwarding no/'
-    - '!/^AllowTcpForwarding yes/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^allowtcpforwarding\s'
+    exit-status: 0
+    stdout:
+    - '/^allowtcpforwarding no$/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 4.2.13
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6

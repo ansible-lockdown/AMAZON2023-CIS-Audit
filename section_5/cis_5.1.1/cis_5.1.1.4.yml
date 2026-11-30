@@ -2,19 +2,23 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_5_1_1_4 }}
-file:
+command:
   rsyslog_perms:
     title: 5.1.1.4 | Ensure rsyslog default file permissions are configured
-    path: /etc/rsyslog.conf
-    exists: true
-    contents:
-    - '/\$FileCreateMode 0[0,6][0,4]0/'
+    exec: 'grep -Psih -- ''^\h*(\$FileCreateMode\h+|[^#]*\btype\h*=\h*"?omfile"?[^#]*\bfileCreateMode\h*=\h*"?)0[0-7]{3}'' /etc/rsyslog.conf /etc/rsyslog.d/*.conf'
+    exit-status:
+      or:
+      - 0
+      - 2
+    stdout:
+    - '/(FileCreateMode\s+|fileCreateMode\s*=\s*"?)0[0246][04]0\b/'
+    - '!/(FileCreateMode\s+|fileCreateMode\s*=\s*"?)0([1357][0-7]{2}|[0-7][1235-7][0-7]|[0-7]{2}[1-7])\b/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 5.1.1.4
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AC-3
       - AC-6
       - MP-2

@@ -1,5 +1,87 @@
 # Amazon 2023 CIS Audit - 26th June 2023
 
+## CIS Benchmark 1.0.0
+## 1.3.2 based on v1.0.0
+
+- run_audit.sh: syver default, minimum version 0.16.0
+- README: syver requirements and links, contributing section
+- CONTRIBUTING.md replaces CONTRIBUTING.rst
+- meta: NIST800-53R5 key
+- 1.1.3.x-1.1.7.x: mount option tests skipped when the partition is absent
+- 1.1.1.x, 1.1.9, 3.1.2-3.1.5: install /bin/true or /bin/false accepted
+- 1.2.4: repo file test skipped unless amzn2023cis_enable_repogpg
+- 1.3.2: commented AIDE cron lines ignored
+- 1.4.1: all grub2 files checked, EFI options checked separately
+- 1.6.1.2: BLS kernel arguments checked with grubby
+- 1.7.1-1.7.3: banner negations are regexes, escape sequences checked
+- 2.2.8: httpd, nginx and nginx-plus each gated on their own variable
+- 2.2.15: skipped on mail servers
+- 4.2.x: sshd tests read amzn2023cis_sshd_config_file
+- 4.2.3: key file globs quoted
+- 4.2.16, 4.2.18, 4.2.20: MaxAuthTries, MaxSessions and ClientAlive anchored
+- 4.3.3, 5.2.3.3: sudo log path from the role
+- 4.3.4: commented !authenticate ignored
+- 4.3.5: timestamp_timeout checked in every sudoers file
+- 4.5.1: minlen and minclass anchored
+- 4.5.3: remember 5 and above accepted
+- 4.6.1.5: future change dates checked per account
+- 4.6.3: TMOUT checked in every profile file
+- 4.6.5: symbolic umask accepted
+- 5.1.1.4: rsyslog.d drop-ins checked
+- 5.1.1.7, 5.1.2.1.x: skipped on log servers, module() syntax checked
+- 5.1.2.1.2: certificate regexes closed
+- 5.1.2.5: journald forward test typed
+- 5.2.3.x: commented rules no longer pass
+- 5.2.3.20: -e 2 matched exactly
+- 5.2.4.1-5.2.4.4: whole audit log directory checked
+- 5.2.4.8-5.2.4.10: each audit tool checked
+- 6.1.1-6.1.9: typed file tests, shadow files mode 0000
+- 6.1.12: unowned or ungrouped files found
+- 6.1.13: SUID and SGID files reviewed against rpm
+- 6.2.4-6.2.7: duplicates sorted before the check
+- 6.2.10: interactive user homes only
+- 6.2.11: dot file access checked when the role manages it
+- 1.4.1: grub.cfg 0600 or more restrictive accepted
+- 1.6.1.3, 1.6.1.4: SELinux config patterns anchored
+- 1.7.1-1.7.3: banner content checked
+- 2.2.18: rsyncd service and rsync-daemon package tested
+- 3.2.x, 3.3.x: persisted sysctl values checked
+- 3.2.1, 3.3.1, 3.3.2, 3.3.9: IPv6 tests skipped when the kernel has no IPv6
+- 4.2.2, 4.2.3: find errors fail the test
+- 4.2.5-4.2.20: effective sshd values checked with sshd -T
+- 4.6.1.1-4.6.1.3: per-user shadow values checked
+- 5.2.1.2, 5.2.1.3: boot entries checked with grubby
+- 5.2.3.17: chacl rule key perm_chng
+- journald keep-free values 500M and 50M
+- README typos and variable names fixed
+- .gitignore: vagrant added
+- 1.1.1.x, 1.1.9, 3.1.2-3.1.5: blacklist read from modprobe --showconfig
+- 1.3.1-1.3.3: skipped with a reason when AIDE is not configured
+- 1.3.2: aidecheck timer accepted
+- 1.4.1: grub file modes checked on BIOS and UEFI
+- 1.5.1, 1.5.2: persisted sysctl values checked
+- 1.6.1.x: skipped with a reason when SELinux is disabled
+- 1.6.1.5: follows amzn2023cis_selinux_enforce
+- 1.7.1-1.7.3: banner lines matched literally, amzn checked
+- 2.2.12, 2.2.16-2.2.18: not installed or masked accepted
+- 3.1.1: passes when the kernel has no IPv6
+- 3.2.1, 3.3.1, 3.3.2, 3.3.9: IPv6 tests follow the kernel only
+- 3.4.1.2: disabled and inactive accepted
+- 3.4.2.2-3.4.2.4: automated checks
+- 4.2.2: private host keys 0600
+- 4.2.4: allow and deny values matched literally
+- 4.3.3: sudoers.d read
+- 4.6.1.3: PASS_WARN_AGE anchored
+- 4.6.3: profile.d file test removed
+- 4.6.5: umask anywhere on a line in all profile files
+- 5.1.1.7: commented imtcp lines ignored
+- 5.1.3: owner and group checked
+- 5.2.3.x: syscall checks follow ausyscall, any order
+- 5.2.4.8: benchmark mode digits
+- 6.1.12: benchmark exclusions only
+- skip reasons on every skip
+- vars: sshd allowusers empty, selinux_enforce enforcing
+
 ## 1.3.1 based on v1.0.0
 
 - 5.1.3: lastlog typo fixed, lastlog/wtmp/btmp checked against benchmark modes

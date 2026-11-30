@@ -8,14 +8,33 @@ file:
     path: /etc/login.defs
     exists: true
     contents:
-    - '/^PASS_WARN_AGE\s*{{ .Vars.amzn2023cis_pass_warn_age }}/'
-    - '!/^PASS_WARN_AGE\s*[1-6]/'
+    - '/^\s*PASS_WARN_AGE\s+{{ .Vars.amzn2023cis_pass_warn_age }}\s*$/'
+    - '!/^\s*PASS_WARN_AGE\s+(-?[0-6]|-[0-9]+)\s*$/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 4.6.1.3
-      NISTSP800-53-R5:
+      NIST800-53R5:
+      - CM-1
+      - CM-2
+      - CM-6
+      - CM-7
+      - IA-5
+command:
+  shadow_passwd_warn_age:
+    title: 4.6.1.3 | Ensure password expiration warning days is 7 or more | users
+    exec: |
+      awk -F: '/^[^:]+:[^!*]/ && ($6 == "" || $6 < {{ .Vars.amzn2023cis_pass_warn_age }}) {print $1 ":" $6}' /etc/shadow
+    exit-status: 0
+    stdout:
+    - '!/./'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 4.6.1.3
+      NIST800-53R5:
       - CM-1
       - CM-2
       - CM-6

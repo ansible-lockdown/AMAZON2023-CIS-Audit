@@ -14,7 +14,7 @@ command:
       workstation: NA
       CIS_ID:
       - 5.3
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-8
   {{ end }}
 {{ end }}

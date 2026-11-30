@@ -16,9 +16,11 @@ command:
       workstation: NA
       CIS_ID:
       - 1.2.4
-      NISTSP800-53-R5: SI-2
+      NIST800-53R5: SI-2
   repo_gpg_check_repo:
     title: 1.2.4 | Ensure repo_gpgcheck is globally activated | yum.repos.d
+    skip: {{ not .Vars.amzn2023cis_enable_repogpg }}
+    skip-reason: amzn2023cis_enable_repogpg is false, repository files are not changed
     exit-status: 1
     exec: 'grep -Prs --include="*.repo" -- "^\h*repo_gpgcheck\h*=\h*0\b" /etc/yum.repos.d/'
     timeout: {{ .Vars.timeout_ms }}
@@ -29,6 +31,6 @@ command:
       workstation: NA
       CIS_ID:
       - 1.2.4
-      NISTSP800-53-R5: SI-2
+      NIST800-53R5: SI-2
   {{ end }}
 {{ end }}

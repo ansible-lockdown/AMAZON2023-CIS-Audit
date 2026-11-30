@@ -16,7 +16,7 @@ command:
       workstation: NA
       CIS_ID:
       - 1.2.2
-      NISTSP800-53-R5: SI-2
+      NIST800-53R5: SI-2
   gpg_check_repo:
     title: 1.2.2 | Ensure gpgcheck is globally activated | yum.conf.d
     exit-status: 1
@@ -29,6 +29,6 @@ command:
       workstation: NA
       CIS_ID:
       - 1.2.2
-      NISTSP800-53-R5: SI-2
+      NIST800-53R5: SI-2
   {{ end }}
 {{ end }}

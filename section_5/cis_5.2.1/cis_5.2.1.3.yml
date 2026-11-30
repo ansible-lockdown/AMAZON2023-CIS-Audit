@@ -1,19 +1,20 @@
 ---
 
 {{ if .Vars.amzn2023cis_rule_5_2_1_3 }}
-file:
+command:
   grub_audit_backlog:
     title: 5.2.1.3 | Ensure audit_backlog_limit is sufficient
-    path: /etc/default/grub
-    exists: true
-    contents:
-    - '/GRUB_CMDLINE_LINUX_DEFAULT=".*audit_backlog_limit={{ .Vars.amzn2023cis_auditd_back_log_limit }}/'
+    exec: |
+      grubby --info=ALL | awk -v lim={{ .Vars.amzn2023cis_auditd_back_log_limit }} '/^args=/ {n++; if (match($0, /[ "]audit_backlog_limit=[0-9]+/)) {v = substr($0, RSTART + 21, RLENGTH - 21); if (v + 0 < lim + 0) bad++} else bad++} END {print "entries=" n+0 " insufficient=" bad+0}'
+    exit-status: 0
+    stdout:
+    - '/^entries=[1-9][0-9]* insufficient=0$/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 5.2.1.3
-      NISTSP800-53-R5:
+      NIST800-53R5:
       - AU-2
       - AU-3
       - AU-12
