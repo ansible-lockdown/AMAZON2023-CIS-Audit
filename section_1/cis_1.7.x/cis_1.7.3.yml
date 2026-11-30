@@ -16,12 +16,27 @@ command:
       workstation: NA
       CIS_ID:
       - 1.7.3
-      CISv8:
-      - 3.3
-      - 4.1
-      CISv8_IG1: true
-      CISv8_IG2: true
-      CISv8_IG3: true
+      NIST800-53R5:
+      - CM-1
+      - CM-3
+      - CM-6
+file:
+  etc_issue_net_banner:
+    title: 1.7.3 | Ensure /etc/issue.net is configured | banner content
+    path: /etc/issue.net
+    exists: true
+    contents:
+    {{- range splitList "\n" (trim .Vars.amzn2023cis_warning_banner) }}
+      {{- $line := trim . }}
+      {{- if $line }}
+    - '{{ if or (hasPrefix "!" $line) (hasPrefix "/" $line) }}\{{ end }}{{ replace "'" "''" $line }}'
+      {{- end }}
+    {{- end }}
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.7.3
       NIST800-53R5:
       - CM-1
       - CM-3

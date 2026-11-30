@@ -5,49 +5,83 @@
 command:
   auditd_6_2_3_4_cnf:
     title: 6.2.3.4 | Ensure events that modify date and time information are collected | conf check
-    exec: 'grep -Phs -- ''(adjtimex|settimeofday|clock_settime|/etc/localtime)'' /etc/audit/rules.d/*.rules'
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(cat /etc/audit/rules.d/*.rules 2>/dev/null)"
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3"; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in adjtimex settimeofday; do f_chk "$l_arch" "$l_sc" '(.* )?(-k |-F key=)time-change[[:space:]]*$'; done
+      done
+      for l_arch in b64 b32; do
+        for l_sc in clock_settime; do f_chk "$l_arch" "$l_sc" '(.* )?-F a0=0x0 (.* )?(-k |-F key=)time-change[[:space:]]*$'; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- '(adjtimex|settimeofday|clock_settime|/etc/localtime)'
+      exit 0
     exit-status: 0
     stdout:
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?adjtimex(,\S+)? (.* )?(-k |-F key=)time-change\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?settimeofday(,\S+)? (.* )?(-k |-F key=)time-change\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?adjtimex(,\S+)? (.* )?(-k |-F key=)time-change\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?settimeofday(,\S+)? (.* )?(-k |-F key=)time-change\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?clock_settime(,\S+)? (.* )?-F a0=0x0 (.* )?(-k |-F key=)time-change\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?clock_settime(,\S+)? (.* )?-F a0=0x0 (.* )?(-k |-F key=)time-change\s*$/'
+    - '!/: missing$/'
+    - '/^b64 -S adjtimex: (ok|not on this arch)$/'
+    - '/^b64 -S settimeofday: (ok|not on this arch)$/'
+    - '/^b32 -S adjtimex: (ok|not on this arch)$/'
+    - '/^b32 -S settimeofday: (ok|not on this arch)$/'
+    - '/^b64 -S clock_settime: (ok|not on this arch)$/'
+    - '/^b32 -S clock_settime: (ok|not on this arch)$/'
     - '/^\s*(-w /etc/localtime/? -p wa -k time-change|-a (always,exit|exit,always)( -F arch=b(32|64))? -S all -F (path|dir)=/etc/localtime/? -F perm=wa (-k |-F key=)time-change)\s*$/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 6.2.3.4
-      CISv8: 8.5
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5:
       - AU-3
       - CM-6
   auditd_6_2_3_4_live:
     title: 6.2.3.4 | Ensure events that modify date and time information are collected | running
-    exec: 'auditctl -l | grep -P -- ''(adjtimex|settimeofday|clock_settime|/etc/localtime)'''
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(auditctl -l)" || exit 1
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3"; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in adjtimex settimeofday; do f_chk "$l_arch" "$l_sc" '(.* )?(-k |-F key=)time-change[[:space:]]*$'; done
+      done
+      for l_arch in b64 b32; do
+        for l_sc in clock_settime; do f_chk "$l_arch" "$l_sc" '(.* )?-F a0=0x0 (.* )?(-k |-F key=)time-change[[:space:]]*$'; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- '(adjtimex|settimeofday|clock_settime|/etc/localtime)'
+      exit 0
     exit-status: 0
     stdout:
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?adjtimex(,\S+)? (.* )?(-k |-F key=)time-change\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?settimeofday(,\S+)? (.* )?(-k |-F key=)time-change\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?adjtimex(,\S+)? (.* )?(-k |-F key=)time-change\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?settimeofday(,\S+)? (.* )?(-k |-F key=)time-change\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?clock_settime(,\S+)? (.* )?-F a0=0x0 (.* )?(-k |-F key=)time-change\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?clock_settime(,\S+)? (.* )?-F a0=0x0 (.* )?(-k |-F key=)time-change\s*$/'
+    - '!/: missing$/'
+    - '/^b64 -S adjtimex: (ok|not on this arch)$/'
+    - '/^b64 -S settimeofday: (ok|not on this arch)$/'
+    - '/^b32 -S adjtimex: (ok|not on this arch)$/'
+    - '/^b32 -S settimeofday: (ok|not on this arch)$/'
+    - '/^b64 -S clock_settime: (ok|not on this arch)$/'
+    - '/^b32 -S clock_settime: (ok|not on this arch)$/'
     - '/^\s*(-w /etc/localtime/? -p wa -k time-change|-a (always,exit|exit,always)( -F arch=b(32|64))? -S all -F (path|dir)=/etc/localtime/? -F perm=wa (-k |-F key=)time-change)\s*$/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 6.2.3.4
-      CISv8: 8.5
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5:
       - AU-3
       - CM-6

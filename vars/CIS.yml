@@ -448,9 +448,12 @@ amzn2023cis_authselect_pkg_update: false
 amzn2023cis_crypto_policy_ansiblemanaged: true
 amzn2023cis_selinux_enforce: enforcing
 amzn2023cis_config_aide: true
+amzn2023cis_system_is_ec2: false
 amzn2023cis_force_user_maxdays: false
 amzn2023cis_force_user_mindays: false
 amzn2023cis_system_users_shell: []
+# 7.2.9 the role changes dot file modes and owners only when this is true
+amzn2023cis_dotperm_ansiblemanaged: false
 
 # Section 1
 
@@ -559,6 +562,9 @@ amzn2023cis_sshd_allowusers: ''
 amzn2023cis_sshd_allowgroups:
 amzn2023cis_sshd_denyusers: nobody
 amzn2023cis_sshd_denygroups:
+
+## 5.2.5 and 6.2.3.3 sudo log file
+amzn2023cis_sudolog_location: /var/log/sudo.log
 
 ## 5.2.12 set sugroup if differs from wheel
 amzn2023cis_sugroup: sugroup

@@ -36,6 +36,10 @@ discovery:
     /proc/sys/net/ipv6/conf/all/force_forwarding:
       register: ipv6_force_forwarding_present
       exists: true
+    # 3.3.2.x IPv6 parameters follow the kernel: tested only when it has IPv6 (absent with ipv6.disable=1)
+    /proc/sys/net/ipv6:
+      register: ipv6_kernel
+      exists: true
     # 6.2.3.8 / 6.2.3.9 directory watch rules are only written when the directory exists
     /etc/NetworkManager/system-connections:
       register: nm_system_connections_dir

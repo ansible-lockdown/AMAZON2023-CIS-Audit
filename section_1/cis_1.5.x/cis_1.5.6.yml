@@ -17,10 +17,13 @@ kernel-param:
 command:
   kernel_randomize_va_space_persistent:
     title: 1.5.6 | Ensure kernel.randomize_va_space is configured | effective persistent setting
-    exec: "/usr/lib/systemd/systemd-sysctl --cat-config | grep -Eo '^[[:space:]]*kernel[.]randomize_va_space[[:space:]]*=[[:space:]]*[^[:space:]]+' | tail -n 1"
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?kernel(\.|/)randomize_va_space\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "kernel.randomize_va_space=$l_value"
     exit-status: 0
     stdout:
-    - '/^\s*kernel\.randomize_va_space\s*=\s*2$/'
+    - '/^kernel\.randomize_va_space=2$/'
     meta:
       server: 1
       workstation: NA

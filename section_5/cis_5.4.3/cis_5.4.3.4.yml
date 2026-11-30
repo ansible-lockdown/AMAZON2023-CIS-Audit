@@ -14,7 +14,7 @@ command:
           [ -n "$l_arg" ] || continue
           l_dec="INVALID"
           if printf '%s' "$l_arg" | grep -Eq '^[0-7]{3,4}$'; then
-            l_dec="$(( 8#$l_arg ))"
+            l_dec="$(( 0$l_arg ))"
           elif printf '%s' "$l_arg" | grep -Eq '^([augo]+=[rwx]*)(,[augo]+=[rwx]*)*$'; then
             l_u=0; l_g=0; l_o=0
             for l_clause in $(printf '%s' "$l_arg" | tr ',' ' '); do
@@ -45,10 +45,6 @@ command:
       workstation: NA
       CIS_ID:
       - 5.4.3.4
-      CISv8: 3.3
-      CISv8_IG1: true
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5: CM-6
       CCI:
       - CCI-000366

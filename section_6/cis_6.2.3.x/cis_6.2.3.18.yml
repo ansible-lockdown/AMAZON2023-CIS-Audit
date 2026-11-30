@@ -5,47 +5,75 @@
 command:
   auditd_6_2_3_18_cnf:
     title: 6.2.3.18 | Ensure discretionary access control permission modification events chmod,fchmod,fchmodat are collected | conf check
-    exec: 'grep -Phs -- ''chmod'' /etc/audit/rules.d/*.rules'
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(cat /etc/audit/rules.d/*.rules 2>/dev/null)"
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3"; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in chmod fchmod fchmodat; do f_chk "$l_arch" "$l_sc" '(.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod[[:space:]]*$'; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- 'chmod'
+      exit 0
     exit-status: 0
     stdout:
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?chmod(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?fchmod(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?fchmodat(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?chmod(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?fchmod(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?fchmodat(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
+    - '!/: missing$/'
+    - '/^b64 -S chmod: (ok|not on this arch)$/'
+    - '/^b64 -S fchmod: (ok|not on this arch)$/'
+    - '/^b64 -S fchmodat: (ok|not on this arch)$/'
+    - '/^b32 -S chmod: (ok|not on this arch)$/'
+    - '/^b32 -S fchmod: (ok|not on this arch)$/'
+    - '/^b32 -S fchmodat: (ok|not on this arch)$/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 6.2.3.18
-      CISv8: 8.5
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5:
       - AU-3
       - CM-6
   auditd_6_2_3_18_live:
     title: 6.2.3.18 | Ensure discretionary access control permission modification events chmod,fchmod,fchmodat are collected | running
-    exec: 'auditctl -l | grep -P -- ''chmod'''
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(auditctl -l)" || exit 1
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3"; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in chmod fchmod fchmodat; do f_chk "$l_arch" "$l_sc" '(.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod[[:space:]]*$'; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- 'chmod'
+      exit 0
     exit-status: 0
     stdout:
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?chmod(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?fchmod(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b64 .*-S (\S+,)?fchmodat(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?chmod(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?fchmod(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
-    - '/^\s*-a (always,exit|exit,always) -F arch=b32 .*-S (\S+,)?fchmodat(,\S+)? (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)perm_mod\s*$/'
+    - '!/: missing$/'
+    - '/^b64 -S chmod: (ok|not on this arch)$/'
+    - '/^b64 -S fchmod: (ok|not on this arch)$/'
+    - '/^b64 -S fchmodat: (ok|not on this arch)$/'
+    - '/^b32 -S chmod: (ok|not on this arch)$/'
+    - '/^b32 -S fchmod: (ok|not on this arch)$/'
+    - '/^b32 -S fchmodat: (ok|not on this arch)$/'
     meta:
       server: 2
       workstation: NA
       CIS_ID:
       - 6.2.3.18
-      CISv8: 8.5
-      CISv8_IG1: false
-      CISv8_IG2: true
-      CISv8_IG3: true
       NIST800-53R5:
       - AU-3
       - CM-6

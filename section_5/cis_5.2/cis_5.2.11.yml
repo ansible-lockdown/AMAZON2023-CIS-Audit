@@ -5,7 +5,7 @@
 command:
   sudo_timestamp_type:
     title: 5.2.11 | Ensure sudo timestamp_type is configured
-    exec: grep -rPi -- 'timestamp_type\h*=\h*global' /etc/sudoers /etc/sudoers.d/
+    exec: grep -rPi -- '^[^#\n\r]*timestamp_type\h*=\h*global' /etc/sudoers /etc/sudoers.d/
     exit-status: 1
     stdout:
     - '!/./'
