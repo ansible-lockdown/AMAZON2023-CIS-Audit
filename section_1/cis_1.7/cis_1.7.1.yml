@@ -18,6 +18,7 @@ file:
     - '!/[Ll]inux/'
     - '!/[Aa]mazon/'
     - '!/(?i)\\[mrsv]/'
+    - '{{ trim .Vars.amzn2023cis_warning_banner }}'
     meta:
       server: 1
       workstation: NA

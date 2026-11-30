@@ -21,6 +21,8 @@ kernel-param:
       {{ if .Vars.amzn2023cis_ipv6_required }}
     net.ipv6.conf.all.forwarding:
       title: 3.2.1 | Ensure IP forwarding is disabled | IPv6
+      skip: {{ not .Discovered.ipv6_kernel }}
+      skip-reason: IPv6 is disabled in the kernel
       value: '0'
       meta:
         server: 1
@@ -34,6 +36,28 @@ kernel-param:
         - CM-7
         - IA-5
       {{ end }}
+command:
+  sysctl_configured_3_2_1:
+    title: 3.2.1 | Ensure IP forwarding is disabled | sysctl_configured
+    exec: |
+      /usr/lib/systemd/systemd-sysctl --cat-config | awk -F= -v keys="net.ipv4.ip_forward{{ if and .Vars.amzn2023cis_ipv6_required .Discovered.ipv6_kernel }} net.ipv6.conf.all.forwarding{{ end }}" 'NF > 1 {k = $1; sub(/^[ \t]*-?/, "", k); sub(/[ \t]+$/, "", k); gsub("/", ".", k); v = $2; gsub(/[ \t]/, "", v); last[k] = v} END {n = split(keys, K, " "); for (i = 1; i <= n; i++) print K[i] "=" last[K[i]]}'
+    exit-status: 0
+    stdout:
+    - '/^net\.ipv4\.ip_forward=0$/'
+    {{ if and .Vars.amzn2023cis_ipv6_required .Discovered.ipv6_kernel }}
+    - '/^net\.ipv6\.conf\.all\.forwarding=0$/'
+    {{ end }}
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 3.2.1
+      NIST800-53R5:
+      - CM-1
+      - CM-2
+      - CM-6
+      - CM-7
+      - IA-5
     {{ end }}
   {{ end }}
 {{ end }}

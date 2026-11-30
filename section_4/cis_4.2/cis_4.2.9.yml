@@ -2,14 +2,13 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_4_2_9 }}
-file:
+command:
   sshd_config_empty_passwds:
     title: 4.2.9 | Ensure SSH PermitEmptyPasswords is disabled
-    path: {{ .Vars.amzn2023cis_sshd_config_file }}
-    exists: true
-    contents:
-    - '/^PermitEmptyPasswords no/'
-    - '!/^PermitEmptyPasswords yes/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^permitemptypasswords\s'
+    exit-status: 0
+    stdout:
+    - '/^permitemptypasswords no$/'
     meta:
       server: 1
       workstation: NA

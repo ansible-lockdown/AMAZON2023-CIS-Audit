@@ -2,14 +2,13 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_4_2_16 }}
-file:
+command:
   sshd_config_maxauthtries:
     title: 4.2.16 | Ensure SSH MaxAuthTries is set to 4 or less
-    path: {{ .Vars.amzn2023cis_sshd_config_file }}
-    exists: true
-    contents:
-    - '/(?i)^\s*maxauthtries\s+[1-4]\s*$/'
-    - '!/(?i)^\s*maxauthtries\s+([5-9]|[1-9][0-9]+)\s*$/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^maxauthtries\s'
+    exit-status: 0
+    stdout:
+    - '/^maxauthtries [1-4]$/'
     meta:
       server: 1
       workstation: NA

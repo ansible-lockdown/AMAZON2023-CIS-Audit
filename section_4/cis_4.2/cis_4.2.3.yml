@@ -5,7 +5,7 @@
 command:
   /etc/ssh/ssh_public_key_user:
     title: 4.2.3 | Ensure permissions on SSH public host key files are configured | user
-    exec: "userkeys=$(sudo find /etc/ssh/ -name '*_key.pub' -type f ! -user root ); echo $userkeys"
+    exec: "find /etc/ssh/ -name '*_key.pub' -type f ! -user root"
     exit-status: 0
     stdout: ['!/./']
     meta:
@@ -18,7 +18,7 @@ command:
       - MP-2
   /etc/ssh/ssh_public_key_group:
     title: 4.2.3 | Ensure permissions on SSH public host key files are configured | group
-    exec: "groupkeys=$(sudo find /etc/ssh/ -name '*_key.pub' -type f ! -group root ); echo $groupkeys"
+    exec: "find /etc/ssh/ -name '*_key.pub' -type f ! -group root"
     exit-status: 0
     stdout: ['!/./']
     meta:
@@ -31,7 +31,7 @@ command:
       - MP-2
   /etc/ssh/ssh_public_key_perms:
     title: 4.2.3 | Ensure permissions on SSH public host key files are configured | perms
-    exec: "keyperms=$(sudo find /etc/ssh/ -name '*_key.pub' -type f -perm /133 ); echo $keyperms"
+    exec: "find /etc/ssh/ -name '*_key.pub' -type f -perm /133"
     exit-status: 0
     stdout: ['!/./']
     meta:

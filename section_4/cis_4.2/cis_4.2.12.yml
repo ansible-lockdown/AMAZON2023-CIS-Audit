@@ -2,14 +2,13 @@
 
 {{ if .Vars.amzn2023cis_level_2 }}
   {{ if .Vars.amzn2023cis_rule_4_2_12 }}
-file:
+command:
   sshd_config_x11:
     title: 4.2.12 | Ensure SSH X11 forwarding is disabled
-    path: {{ .Vars.amzn2023cis_sshd_config_file }}
-    exists: true
-    contents:
-    - '/^X11Forwarding no/'
-    - '!/^X11Forwarding yes/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^x11forwarding\s'
+    exit-status: 0
+    stdout:
+    - '/^x11forwarding no$/'
     meta:
       server: 2
       workstation: NA

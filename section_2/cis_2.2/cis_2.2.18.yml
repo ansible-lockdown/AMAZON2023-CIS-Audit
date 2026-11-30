@@ -4,7 +4,7 @@
   {{ if .Vars.amzn2023cis_level_1 }}
     {{ if eq .Vars.amzn2023cis_rsync_server "remove" }}
 package:
-  rsync:
+  rsync-daemon:
     title: 2.2.18 | Ensure rsync-daemon is not installed or the rsyncd service is masked | Package
     installed: false
     meta:
@@ -18,10 +18,11 @@ package:
     {{ end }}
     {{ if eq .Vars.amzn2023cis_rsync_server "mask" }}
 service:
-  rsync:
+  rsyncd:
     title: 2.2.18 | Ensure rsync-daemon is not installed or the rsyncd service is masked | Service
     enabled: false
     running: false
+    masked: true
     skip: false
     meta:
       server: 1

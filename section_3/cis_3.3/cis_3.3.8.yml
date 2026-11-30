@@ -11,5 +11,18 @@ kernel-param:
       workstation: NA
       CIS_ID:
       - 3.3.8
+command:
+  sysctl_configured_3_3_8:
+    title: 3.3.8 | Ensure TCP SYN Cookies is enabled | sysctl_configured
+    exec: |
+      /usr/lib/systemd/systemd-sysctl --cat-config | awk -F= -v keys="net.ipv4.tcp_syncookies" 'NF > 1 {k = $1; sub(/^[ \t]*-?/, "", k); sub(/[ \t]+$/, "", k); gsub("/", ".", k); v = $2; gsub(/[ \t]/, "", v); last[k] = v} END {n = split(keys, K, " "); for (i = 1; i <= n; i++) print K[i] "=" last[K[i]]}'
+    exit-status: 0
+    stdout:
+    - '/^net\.ipv4\.tcp_syncookies=1$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 3.3.8
   {{ end }}
 {{ end }}

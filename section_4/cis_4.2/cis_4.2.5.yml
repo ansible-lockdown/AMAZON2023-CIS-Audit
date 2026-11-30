@@ -2,14 +2,13 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_4_2_5 }}
-file:
+command:
   sshd_config_loglevel:
     title: 4.2.5 | Ensure SSH LogLevel is appropriate
-    path: {{ .Vars.amzn2023cis_sshd_config_file }}
-    exists: true
-    contents:
-    - '/LogLevel (VERBOSE|INFO)/'
-    - '!/^LogLevel DEBUG/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^loglevel\s'
+    exit-status: 0
+    stdout:
+    - '/^loglevel (VERBOSE|INFO)$/'
     meta:
       server: 1
       workstation: NA

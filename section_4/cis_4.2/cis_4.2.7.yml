@@ -2,14 +2,13 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_4_2_7 }}
-file:
+command:
   sshd_config_disable_root:
     title: 4.2.7 | Ensure SSH root login is disabled
-    path: {{ .Vars.amzn2023cis_sshd_config_file }}
-    exists: true
-    contents:
-    - '/^PermitRootLogin no/'
-    - '!/^PermitRootLogin yes/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^permitrootlogin\s'
+    exit-status: 0
+    stdout:
+    - '/^permitrootlogin no$/'
     meta:
       server: 1
       workstation: NA

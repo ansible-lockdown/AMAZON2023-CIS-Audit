@@ -41,6 +41,20 @@
 - 6.2.4-6.2.7: duplicates sorted before the check
 - 6.2.10: interactive user homes only
 - 6.2.11: dot file access checked when the role manages it
+- 1.4.1: grub.cfg 0600 or more restrictive accepted
+- 1.6.1.3, 1.6.1.4: SELinux config patterns anchored
+- 1.7.1-1.7.3: banner content checked
+- 2.2.18: rsyncd service and rsync-daemon package tested
+- 3.2.x, 3.3.x: persisted sysctl values checked
+- 3.2.1, 3.3.1, 3.3.2, 3.3.9: IPv6 tests skipped when the kernel has no IPv6
+- 4.2.2, 4.2.3: find errors fail the test
+- 4.2.5-4.2.20: effective sshd values checked with sshd -T
+- 4.6.1.1-4.6.1.3: per-user shadow values checked
+- 5.2.1.2, 5.2.1.3: boot entries checked with grubby
+- 5.2.3.17: chacl rule key perm_chng
+- journald keep-free values 500M and 50M
+- README typos and variable names fixed
+- .gitignore: vagrant added
 
 ## 1.3.1 based on v1.0.0
 

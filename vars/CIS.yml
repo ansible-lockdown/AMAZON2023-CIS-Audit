@@ -499,9 +499,9 @@ amzn2023cis_journal_trustedcertificatefile: "/etc/ssl/ca/trusted.pem"
 # amzn2023cis_journald_systemmaxuse is the max amount of disk space the logs will use
 amzn2023cis_journald_systemmaxuse: 10M
 # amzn2023cis_journald_systemkeepfree is the amount of disk space to keep free
-amzn2023cis_journald_systemkeepfree: 100G
+amzn2023cis_journald_systemkeepfree: 500M
 amzn2023cis_journald_runtimemaxuse: 10M
-amzn2023cis_journald_runtimekeepfree: 100G
+amzn2023cis_journald_runtimekeepfree: 50M
 # amzn2023cis_journald_MaxFileSec is how long in time to keep log files. Values are Xm, Xh, Xday, Xweek, Xmonth, Xyear, for example 2week is two weeks
 amzn2023cis_journald_maxfilesec: 1month
 

@@ -2,14 +2,13 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_4_2_15 }}
-file:
+command:
   sshd_config_banner:
     title: 4.2.15 | Ensure SSH warning banner is configured
-    path: {{ .Vars.amzn2023cis_sshd_config_file }}
-    exists: true
-    contents:
-    - '/^Banner /etc/issue.net/'
-    - '!/^Banner none/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^banner\s'
+    exit-status: 0
+    stdout:
+    - '/^banner /etc/issue\.net$/'
     meta:
       server: 1
       workstation: NA

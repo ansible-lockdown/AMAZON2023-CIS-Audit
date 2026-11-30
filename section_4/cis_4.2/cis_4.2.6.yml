@@ -2,14 +2,13 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_4_2_6 }}
-file:
+command:
   sshd_config_pam_enable:
     title: 4.2.6 | Ensure SSH PAM is enabled
-    path: {{ .Vars.amzn2023cis_sshd_config_file }}
-    exists: true
-    contents:
-    - '/^UsePAM yes/'
-    - '!/^UsePAM no/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^usepam\s'
+    exit-status: 0
+    stdout:
+    - '/^usepam yes$/'
     meta:
       server: 1
       workstation: NA

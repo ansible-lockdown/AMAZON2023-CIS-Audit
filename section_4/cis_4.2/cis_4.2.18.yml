@@ -2,14 +2,13 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_4_2_18}}
-file:
+command:
   sshd_config_maxsessions:
     title: 4.2.18 | Ensure SSH MaxSessions is set to 10 or less
-    path: {{ .Vars.amzn2023cis_sshd_config_file }}
-    exists: true
-    contents:
-    - '/(?i)^\s*MaxSessions\s+"?([1-9]|10)"?\s*$/'
-    - '!/(?i)^\s*MaxSessions\s+"?(1[1-9]|[2-9][0-9]|[1-9][0-9][0-9]+)\b/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^maxsessions\s'
+    exit-status: 0
+    stdout:
+    - '/^maxsessions ([1-9]|10)$/'
     meta:
       server: 1
       workstation: NA

@@ -2,14 +2,13 @@
 
 {{ if .Vars.amzn2023cis_level_1 }}
   {{ if .Vars.amzn2023cis_rule_4_2_11 }}
-file:
+command:
   sshd_config_rhosts:
     title: 4.2.11 | Ensure SSH IgnoreRhosts is enabled
-    path: {{ .Vars.amzn2023cis_sshd_config_file }}
-    exists: true
-    contents:
-    - '/IgnoreRhosts yes/'
-    - '!/^IgnoreRhosts no/'
+    exec: sshd -T 2>/dev/null | grep -i -- '^ignorerhosts\s'
+    exit-status: 0
+    stdout:
+    - '/^ignorerhosts yes$/'
     meta:
       server: 1
       workstation: NA
