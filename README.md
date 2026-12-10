@@ -62,7 +62,7 @@ Ability to add your own requirements is available in several sections
 
 Bug reports and feature requests are welcome from everyone, please raise an issue.
 
-Pull requests are accepted from approved contributors only. To be onboarded, join the [Discord Server](https://www.lockdownenterprise.com/discord) and request contributor access. See [CONTRIBUTING.rst](CONTRIBUTING.rst) for the full process.
+Pull requests are accepted from approved contributors only. To be onboarded, join the [Discord Server](https://www.lockdownenterprise.com/discord) and request contributor access. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full process.
 
 ## Links and Further information
 
