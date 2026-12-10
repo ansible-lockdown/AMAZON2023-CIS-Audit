@@ -1,0 +1,21 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_5_2_5 }}
+command:
+  log_sudoers_d:
+    title: 5.2.5 | Ensure sudo log file exists
+    exec: grep -rPhsi -- '^\h*Defaults\h+([^#\n\r]+,\h*)?logfile\h*=\h*\S+' /etc/sudoers /etc/sudoers.d/
+    exit-status: 0
+    stdout:
+    - '/(?i)^\s*Defaults\s+([^#]+,\s*)?logfile\s*=\s*["'']?{{ .Vars.amzn2023cis_sudolog_location | toString | regexQuoteMeta | replace "'" "''" }}["'']?(\s|,|#|$)/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 5.2.5
+      NIST800-53R5:
+      - AU-12
+      - AU-3
+  {{ end }}
+{{ end }}

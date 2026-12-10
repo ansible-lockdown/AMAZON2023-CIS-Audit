@@ -1,0 +1,19 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_5_1_13 }}
+command:
+  ssh_hostbased_auth_live:
+    title: 5.1.13 | Ensure sshd HostbasedAuthentication is disabled
+    exec: sshd -T 2>/dev/null | grep -i -- '^hostbasedauthentication\s'
+    exit-status: 0
+    stdout:
+    - '/(?i)^hostbasedauthentication no$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 5.1.13
+      NIST800-53R5: CM-6
+  {{ end }}
+{{ end }}

@@ -1,0 +1,32 @@
+---
+
+{{ if .Vars.amzn2023cis_level_2 }}
+  {{ if .Vars.amzn2023cis_rule_6_2_1_2 }}
+command:
+  audit_default_grub:
+    title: 6.2.1.2 | Ensure auditing for processes that start prior to auditd is enabled | default grub
+    exec: 'grep -Psoi -- ''^\h*GRUB_CMDLINE_LINUX="([^#\n\r]+\h+)?audit=1\b'' /etc/default/grub'
+    exit-status: 0
+    stdout:
+    - '/audit=1/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.1.2
+      NIST800-53R5: AU-2
+  grubby_audit_1:
+    title: 6.2.1.2 | Ensure auditing for processes that start prior to auditd is enabled | all boot entries
+    exec: |
+      grubby --info=ALL | awk '/^args=/ {n++; if ($0 !~ /[ "]audit=1([ "]|$)/) bad++} END {print "entries=" n+0 " missing=" bad+0}'
+    exit-status: 0
+    stdout:
+    - '/^entries=[1-9][0-9]* missing=0$/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.1.2
+      NIST800-53R5: AU-2
+  {{ end }}
+{{ end }}

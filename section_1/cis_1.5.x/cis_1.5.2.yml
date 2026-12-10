@@ -1,0 +1,42 @@
+---
+
+{{ if .Vars.amzn2023cis_level_2 }}
+  {{ if .Vars.amzn2023cis_rule_1_5_2 }}
+kernel-param:
+  fs.protected_symlinks:
+    title: 1.5.2 | Ensure fs.protected_symlinks is configured | running
+    value: '1'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 1.5.2
+      NIST800-53R5:
+      - AC-3(4)
+      - AC-6(10)
+      CCI:
+      - CCI-002165
+      - CCI-002235
+command:
+  fs_protected_symlinks_persistent:
+    title: 1.5.2 | Ensure fs.protected_symlinks is configured | effective persistent setting
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?fs(\.|/)protected_symlinks\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "fs.protected_symlinks=$l_value"
+    exit-status: 0
+    stdout:
+    - '/^fs\.protected_symlinks=1$/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 1.5.2
+      NIST800-53R5:
+      - AC-3(4)
+      - AC-6(10)
+      CCI:
+      - CCI-002165
+      - CCI-002235
+  {{ end }}
+{{ end }}

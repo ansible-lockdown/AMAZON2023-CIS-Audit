@@ -1,0 +1,40 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_1_3_1_3 }}
+file:
+  selinux_policy:
+    title: 1.3.1.3 | Ensure SELinux policy is configured | config
+    skip: {{ .Vars.amzn2023cis_selinux_disable }}
+    skip-reason: SELinux hardening is disabled, amzn2023cis_selinux_disable is true
+    path: /etc/selinux/config
+    exists: true
+    contents:
+    - '/(?i)^\s*SELINUXTYPE\s*=\s*(targeted|mls)\b/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.3.1.3
+      NIST800-53R5:
+      - AC-3
+      - MP-2
+command:
+  selinux_sestatus:
+    title: 1.3.1.3 | Ensure SELinux policy is configured | sestatus
+    skip: {{ .Vars.amzn2023cis_selinux_disable }}
+    skip-reason: SELinux hardening is disabled, amzn2023cis_selinux_disable is true
+    exit-status: 0
+    exec: "sestatus | grep 'Loaded policy'"
+    stdout:
+    - '/^Loaded policy name:\s+(targeted|mls)$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.3.1.3
+      NIST800-53R5:
+      - AC-3
+      - MP-2
+  {{ end }}
+{{ end }}

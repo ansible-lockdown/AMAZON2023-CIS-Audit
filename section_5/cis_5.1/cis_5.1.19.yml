@@ -1,0 +1,44 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_5_1_19 }}
+command:
+  ssh_maxsessions_live:
+    title: 5.1.19 | Ensure sshd MaxSessions is configured
+    exec: sshd -T 2>/dev/null | grep -i -- '^maxsessions\s'
+    exit-status: 0
+    stdout:
+    - '/(?i)^maxsessions ([1-9]|10)$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 5.1.19
+      NIST800-53R5:
+      - CM-1
+      - CM-2
+      - CM-6
+      - CM-7
+      - IA-5
+  ssh_maxsessions_config:
+    title: 5.1.19 | Ensure sshd MaxSessions is configured | config files
+    exec: grep -Psi -- '^\h*MaxSessions\h+\"?(1[1-9]|[2-9][0-9]|[1-9][0-9][0-9]+)\b' /etc/ssh/sshd_config{{ if ne (toString .Vars.amzn2023cis_sshd_config_file) "/etc/ssh/sshd_config" }} {{ .Vars.amzn2023cis_sshd_config_file }}{{ end }} /etc/ssh/sshd_config.d/*.conf
+    exit-status:
+      or:
+      - 1
+      - 2
+    stdout:
+    - '!/./'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 5.1.19
+      NIST800-53R5:
+      - CM-1
+      - CM-2
+      - CM-6
+      - CM-7
+      - IA-5
+  {{ end }}
+{{ end }}

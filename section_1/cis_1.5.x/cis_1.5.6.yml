@@ -1,0 +1,36 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_1_5_6 }}
+kernel-param:
+  kernel.randomize_va_space:
+    title: 1.5.6 | Ensure kernel.randomize_va_space is configured | running
+    value: '2'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.5.6
+      NIST800-53R5: SI-16
+      CCI:
+      - CCI-002824
+command:
+  kernel_randomize_va_space_persistent:
+    title: 1.5.6 | Ensure kernel.randomize_va_space is configured | effective persistent setting
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?kernel(\.|/)randomize_va_space\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "kernel.randomize_va_space=$l_value"
+    exit-status: 0
+    stdout:
+    - '/^kernel\.randomize_va_space=2$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.5.6
+      NIST800-53R5: SI-16
+      CCI:
+      - CCI-002824
+  {{ end }}
+{{ end }}

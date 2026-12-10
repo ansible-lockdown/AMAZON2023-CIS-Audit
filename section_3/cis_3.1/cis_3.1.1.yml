@@ -1,51 +1,82 @@
 ---
 
 {{ if .Vars.amzn2023cis_level_1 }}
-  {{ if not .Vars.amzn2023cis_ipv6_required }}
-    {{ if .Vars.amzn2023cis_rule_3_1_1 }}
+  {{ if .Vars.amzn2023cis_rule_3_1_1 }}
 command:
-  ipv6_grub:
-    title: 3.1.1 | Ensure IPv6 status is identified | grub
+  {{ if not .Vars.amzn2023cis_ipv6_required }}
+  cis_3_1_1_ipv6_disabled:
+    title: 3.1.1 | Ensure IPv6 status is identified | IPv6 disabled
+    exec: |
+      if [ -d /proc/sys/net/ipv6 ]; then
+        echo "all=$(cat /proc/sys/net/ipv6/conf/all/disable_ipv6) default=$(cat /proc/sys/net/ipv6/conf/default/disable_ipv6)"
+      else
+        echo "ipv6 disabled in the kernel"
+      fi
     exit-status: 0
-    exec: 'grep "^\s*linux" /boot/grub2/grub.cfg | grep -v ipv6.disable=1'
-    stdout: ['!/./']
+    stdout:
+    - '/^(all=1 default=1|ipv6 disabled in the kernel)$/'
     meta:
       server: 1
       workstation: NA
       CIS_ID:
       - 3.1.1
-      NISTSP800-53-R5: CM-7
-kernel-param:
-  net.ipv6.conf.all.disable_ipv6:
-    title: 3.1.1 | Ensure IPv6 status is identified | kernel
-    value: '1'
+      NIST800-53R5: CM-7
+  {{ end }}
+  {{ if .Vars.amzn2023cis_ipv6_required }}
+  cis_3_1_1_ipv6_required:
+    title: 3.1.1 | Ensure IPv6 status is identified | IPv6 enabled
+    exec: |
+      if [ -d /proc/sys/net/ipv6 ]; then
+        echo "all=$(cat /proc/sys/net/ipv6/conf/all/disable_ipv6) default=$(cat /proc/sys/net/ipv6/conf/default/disable_ipv6)"
+      else
+        echo "ipv6 disabled in the kernel"
+      fi
+    exit-status: 0
+    stdout:
+    - '/^all=[01] default=[01]$/'
+    - '!/^all=1 default=1$/'
     meta:
-      server: 2
+      server: 1
       workstation: NA
       CIS_ID:
       - 3.1.1
-      NISTSP800-53-R5: CM-7
-  net.ipv6.conf.default.disable_ipv6:
-    value: '1'
+      NIST800-53R5: CM-7
+  {{ end }}
+  {{ if not .Vars.amzn2023cis_ipv6_required }}
+    {{ if eq .Vars.amzn2023cis_ipv6_disable_method "sysctl" }}
+  cis_3_1_1_ipv6_disabled_sysctl:
+    title: 3.1.1 | Ensure IPv6 status is identified | IPv6 disabled via sysctl
+    exec: |
+      if [ -d /proc/sys/net/ipv6 ]; then
+        sysctl net.ipv6.conf.all.disable_ipv6 net.ipv6.conf.default.disable_ipv6 2>/dev/null
+      else
+        echo "ipv6 disabled in the kernel"
+      fi
+    exit-status: 0
+    stdout:
+    - '/^(net\.ipv6\.conf\.all\.disable_ipv6 = 1|ipv6 disabled in the kernel)$/'
+    - '!/disable_ipv6 = 0/'
     meta:
-      server: 2
+      server: 1
       workstation: NA
       CIS_ID:
       - 3.1.1
-      NISTSP800-53-R5: CM-7
-file:
-  grub_ipv6:
-    title: 3.1.1 | Ensure IPv6 status is identified | default_grub
-    path: /etc/default/grub
-    exists: true
-    contents:
-    - '/(?=\S+\s(ipv6\.disable=1.*)$)^GRUB_CMDLINE_LINUX="/'
-    meta:
-      server: 2
-      workstation: NA
-      CIS_ID:
-      - 3.1.1
-      NISTSP800-53-R5: CM-7
+      NIST800-53R5: CM-7
     {{ end }}
+    {{ if eq .Vars.amzn2023cis_ipv6_disable_method "kernel" }}
+  cis_3_1_1_ipv6_disabled_kernel:
+    title: 3.1.1 | Ensure IPv6 status is identified | IPv6 disabled via kernel parameter on every boot entry
+    exec: grubby --info=ALL 2>/dev/null | awk '/^args=/{ if ($0 ~ /ipv6\.disable=1/) ok++; else bad++ } END { printf "ok=%d bad=%d\n", ok, bad }'
+    exit-status: 0
+    stdout:
+    - '/^ok=[1-9][0-9]* bad=0$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 3.1.1
+      NIST800-53R5: CM-7
+    {{ end }}
+  {{ end }}
   {{ end }}
 {{ end }}

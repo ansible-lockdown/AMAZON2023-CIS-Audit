@@ -1,0 +1,51 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_5_1_8 }}
+command:
+  sshd_access_limited:
+    title: 5.1.8 | Ensure sshd access is configured
+    exec: sshd -T 2>/dev/null | grep -Pi -- '^\h*(allow|deny)(users|groups)\h+\H+'
+    exit-status: 0
+    stdout:
+    - '/(?i)^(allow|deny)(users|groups)\s+\S+/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 5.1.8
+      NIST800-53R5:
+      - AC-3
+      - MP-2
+  {{ if or .Vars.amzn2023cis_sshd_allowusers .Vars.amzn2023cis_sshd_allowgroups .Vars.amzn2023cis_sshd_denyusers .Vars.amzn2023cis_sshd_denygroups }}
+  sshd_access_values:
+    title: 5.1.8 | Ensure sshd access is configured | configured values
+    exec: grep -hEi -- '^\s*(Allow|Deny)(Users|Groups)\s' /etc/ssh/sshd_config{{ if ne (toString .Vars.amzn2023cis_sshd_config_file) "/etc/ssh/sshd_config" }} {{ .Vars.amzn2023cis_sshd_config_file }}{{ end }} /etc/ssh/sshd_config.d/*.conf
+    exit-status:
+      or:
+      - 0
+      - 2
+    stdout:
+    {{ if .Vars.amzn2023cis_sshd_allowusers }}
+    - '/(?i)^\s*AllowUsers\s+{{ .Vars.amzn2023cis_sshd_allowusers | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
+    {{ end }}
+    {{ if .Vars.amzn2023cis_sshd_allowgroups }}
+    - '/(?i)^\s*AllowGroups\s+{{ .Vars.amzn2023cis_sshd_allowgroups | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
+    {{ end }}
+    {{ if .Vars.amzn2023cis_sshd_denyusers }}
+    - '/(?i)^\s*DenyUsers\s+{{ .Vars.amzn2023cis_sshd_denyusers | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
+    {{ end }}
+    {{ if .Vars.amzn2023cis_sshd_denygroups }}
+    - '/(?i)^\s*DenyGroups\s+{{ .Vars.amzn2023cis_sshd_denygroups | toString | trim | regexQuoteMeta | replace "'" "''" }}\s*$/'
+    {{ end }}
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 5.1.8
+      NIST800-53R5:
+      - AC-3
+      - MP-2
+  {{ end }}
+  {{ end }}
+{{ end }}

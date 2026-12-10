@@ -1,0 +1,81 @@
+---
+
+{{ if .Vars.amzn2023cis_level_2 }}
+  {{ if .Vars.amzn2023cis_rule_6_2_3_25 }}
+command:
+  auditd_6_2_3_25_cnf:
+    title: 6.2.3.25 | Ensure rename file deletion events by users are collected | conf check
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(cat /etc/audit/rules.d/*.rules 2>/dev/null)"
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3"; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in rename renameat renameat2; do f_chk "$l_arch" "$l_sc" '(.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)delete[[:space:]]*$'; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- 'rename'
+      exit 0
+    exit-status: 0
+    stdout:
+    - '!/: missing$/'
+    - '/^b64 -S rename: (ok|not on this arch)$/'
+    - '/^b64 -S renameat: (ok|not on this arch)$/'
+    - '/^b64 -S renameat2: (ok|not on this arch)$/'
+    - '/^b32 -S rename: (ok|not on this arch)$/'
+    - '/^b32 -S renameat: (ok|not on this arch)$/'
+    - '/^b32 -S renameat2: (ok|not on this arch)$/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.3.25
+      NIST800-53R5:
+      - AU-12
+      - SC-7
+  auditd_6_2_3_25_live:
+    title: 6.2.3.25 | Ensure rename file deletion events by users are collected | running
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(auditctl -l)" || exit 1
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3"; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in rename renameat renameat2; do f_chk "$l_arch" "$l_sc" '(.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)delete[[:space:]]*$'; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- 'rename'
+      exit 0
+    exit-status: 0
+    stdout:
+    - '!/: missing$/'
+    - '/^b64 -S rename: (ok|not on this arch)$/'
+    - '/^b64 -S renameat: (ok|not on this arch)$/'
+    - '/^b64 -S renameat2: (ok|not on this arch)$/'
+    - '/^b32 -S rename: (ok|not on this arch)$/'
+    - '/^b32 -S renameat: (ok|not on this arch)$/'
+    - '/^b32 -S renameat2: (ok|not on this arch)$/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.3.25
+      NIST800-53R5:
+      - AU-12
+      - SC-7
+  {{ end }}
+{{ end }}

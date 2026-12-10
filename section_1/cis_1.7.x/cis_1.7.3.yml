@@ -1,0 +1,45 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_1_7_3 }}
+command:
+  etc_issue_net_no_system_info:
+    title: 1.7.3 | Ensure /etc/issue.net is configured
+    exec: |
+      os_id=$(. /etc/os-release; echo "$ID")
+      [ -e /etc/issue.net ] && echo "issue_net_sysinfo_lines=$(grep -Psi -- "(\\\\[vrms]|\\b${os_id}\\b)" /etc/issue.net | wc -l)"
+    exit-status: 0
+    stdout:
+    - '/^issue_net_sysinfo_lines=0$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.7.3
+      NIST800-53R5:
+      - CM-1
+      - CM-3
+      - CM-6
+file:
+  etc_issue_net_banner:
+    title: 1.7.3 | Ensure /etc/issue.net is configured | banner content
+    path: /etc/issue.net
+    exists: true
+    contents:
+    {{- range splitList "\n" (trim .Vars.amzn2023cis_warning_banner) }}
+      {{- $line := trim . }}
+      {{- if $line }}
+    - '{{ if or (hasPrefix "!" $line) (hasPrefix "/" $line) }}\{{ end }}{{ replace "'" "''" $line }}'
+      {{- end }}
+    {{- end }}
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.7.3
+      NIST800-53R5:
+      - CM-1
+      - CM-3
+      - CM-6
+  {{ end }}
+{{ end }}

@@ -1,0 +1,111 @@
+---
+
+{{ if .Vars.amzn2023cis_level_2 }}
+  {{ if .Vars.amzn2023cis_rule_6_2_3_11 }}
+command:
+  auditd_6_2_3_11_cnf:
+    title: 6.2.3.11 | Ensure unsuccessful file access attempts are collected | conf check
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(cat /etc/audit/rules.d/*.rules 2>/dev/null)"
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3"; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in creat open openat truncate ftruncate; do f_chk "$l_arch" "$l_sc" '(.* )?-F exit=-EACCES (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)access[[:space:]]*$' EACCES; done
+      done
+      for l_arch in b64 b32; do
+        for l_sc in creat open openat truncate ftruncate; do f_chk "$l_arch" "$l_sc" '(.* )?-F exit=-EPERM (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)access[[:space:]]*$' EPERM; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- '(EACCES|EPERM)'
+      exit 0
+    exit-status: 0
+    stdout:
+    - '!/: missing$/'
+    - '/^b64 -S creat EACCES: (ok|not on this arch)$/'
+    - '/^b64 -S open EACCES: (ok|not on this arch)$/'
+    - '/^b64 -S openat EACCES: (ok|not on this arch)$/'
+    - '/^b64 -S truncate EACCES: (ok|not on this arch)$/'
+    - '/^b64 -S ftruncate EACCES: (ok|not on this arch)$/'
+    - '/^b32 -S creat EACCES: (ok|not on this arch)$/'
+    - '/^b32 -S open EACCES: (ok|not on this arch)$/'
+    - '/^b32 -S openat EACCES: (ok|not on this arch)$/'
+    - '/^b32 -S truncate EACCES: (ok|not on this arch)$/'
+    - '/^b32 -S ftruncate EACCES: (ok|not on this arch)$/'
+    - '/^b64 -S creat EPERM: (ok|not on this arch)$/'
+    - '/^b64 -S open EPERM: (ok|not on this arch)$/'
+    - '/^b64 -S openat EPERM: (ok|not on this arch)$/'
+    - '/^b64 -S truncate EPERM: (ok|not on this arch)$/'
+    - '/^b64 -S ftruncate EPERM: (ok|not on this arch)$/'
+    - '/^b32 -S creat EPERM: (ok|not on this arch)$/'
+    - '/^b32 -S open EPERM: (ok|not on this arch)$/'
+    - '/^b32 -S openat EPERM: (ok|not on this arch)$/'
+    - '/^b32 -S truncate EPERM: (ok|not on this arch)$/'
+    - '/^b32 -S ftruncate EPERM: (ok|not on this arch)$/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.3.11
+      NIST800-53R5: AU-12
+  auditd_6_2_3_11_live:
+    title: 6.2.3.11 | Ensure unsuccessful file access attempts are collected | running
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(auditctl -l)" || exit 1
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3"; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in creat open openat truncate ftruncate; do f_chk "$l_arch" "$l_sc" '(.* )?-F exit=-EACCES (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)access[[:space:]]*$' EACCES; done
+      done
+      for l_arch in b64 b32; do
+        for l_sc in creat open openat truncate ftruncate; do f_chk "$l_arch" "$l_sc" '(.* )?-F exit=-EPERM (.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)access[[:space:]]*$' EPERM; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- '(EACCES|EPERM)'
+      exit 0
+    exit-status: 0
+    stdout:
+    - '!/: missing$/'
+    - '/^b64 -S creat EACCES: (ok|not on this arch)$/'
+    - '/^b64 -S open EACCES: (ok|not on this arch)$/'
+    - '/^b64 -S openat EACCES: (ok|not on this arch)$/'
+    - '/^b64 -S truncate EACCES: (ok|not on this arch)$/'
+    - '/^b64 -S ftruncate EACCES: (ok|not on this arch)$/'
+    - '/^b32 -S creat EACCES: (ok|not on this arch)$/'
+    - '/^b32 -S open EACCES: (ok|not on this arch)$/'
+    - '/^b32 -S openat EACCES: (ok|not on this arch)$/'
+    - '/^b32 -S truncate EACCES: (ok|not on this arch)$/'
+    - '/^b32 -S ftruncate EACCES: (ok|not on this arch)$/'
+    - '/^b64 -S creat EPERM: (ok|not on this arch)$/'
+    - '/^b64 -S open EPERM: (ok|not on this arch)$/'
+    - '/^b64 -S openat EPERM: (ok|not on this arch)$/'
+    - '/^b64 -S truncate EPERM: (ok|not on this arch)$/'
+    - '/^b64 -S ftruncate EPERM: (ok|not on this arch)$/'
+    - '/^b32 -S creat EPERM: (ok|not on this arch)$/'
+    - '/^b32 -S open EPERM: (ok|not on this arch)$/'
+    - '/^b32 -S openat EPERM: (ok|not on this arch)$/'
+    - '/^b32 -S truncate EPERM: (ok|not on this arch)$/'
+    - '/^b32 -S ftruncate EPERM: (ok|not on this arch)$/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.3.11
+      NIST800-53R5: AU-12
+  {{ end }}
+{{ end }}

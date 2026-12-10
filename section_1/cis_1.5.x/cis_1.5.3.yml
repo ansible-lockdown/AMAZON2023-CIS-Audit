@@ -1,0 +1,32 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_1_5_3 }}
+kernel-param:
+  fs.suid_dumpable:
+    title: 1.5.3 | Ensure fs.suid_dumpable is configured | running
+    value: '0'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.5.3
+      NIST800-53R5: CM-6
+command:
+  fs_suid_dumpable_persistent:
+    title: 1.5.3 | Ensure fs.suid_dumpable is configured | effective persistent setting
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?fs(\.|/)suid_dumpable\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "fs.suid_dumpable=$l_value"
+    exit-status: 0
+    stdout:
+    - '/^fs\.suid_dumpable=0$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.5.3
+      NIST800-53R5: CM-6
+  {{ end }}
+{{ end }}

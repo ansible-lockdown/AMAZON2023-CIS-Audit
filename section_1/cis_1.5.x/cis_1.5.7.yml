@@ -1,0 +1,37 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_1_5_7 }}
+kernel-param:
+  kernel.yama.ptrace_scope:
+    title: 1.5.7 | Ensure kernel.yama.ptrace_scope is configured | running
+    value:
+      match-regexp: '^(1|2|3)$'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.5.7
+      NIST800-53R5: CM-6
+      CCI:
+      - CCI-000366
+command:
+  kernel_yama_ptrace_scope_persistent:
+    title: 1.5.7 | Ensure kernel.yama.ptrace_scope is configured | effective persistent setting
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?kernel(\.|/)yama(\.|/)ptrace_scope\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "kernel.yama.ptrace_scope=$l_value"
+    exit-status: 0
+    stdout:
+    - '/^kernel\.yama\.ptrace_scope=(1|2|3)$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.5.7
+      NIST800-53R5: CM-6
+      CCI:
+      - CCI-000366
+  {{ end }}
+{{ end }}

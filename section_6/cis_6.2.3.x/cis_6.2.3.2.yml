@@ -1,0 +1,75 @@
+---
+
+{{ if .Vars.amzn2023cis_level_2 }}
+  {{ if .Vars.amzn2023cis_rule_6_2_3_2 }}
+command:
+  auditd_6_2_3_2_cnf:
+    title: 6.2.3.2 | Ensure actions as another user are always logged | conf check
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(cat /etc/audit/rules.d/*.rules 2>/dev/null)"
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -E -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3" | grep -E -- '-C (euid!=uid|uid!=euid)' | grep -Eq -- '-F auid!=(unset|-1|4294967295)'; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in execve execveat; do f_chk "$l_arch" "$l_sc" '(.* )?(-k |-F key=)user_emulation[[:space:]]*$'; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- 'execve'
+      exit 0
+    exit-status: 0
+    stdout:
+    - '!/: missing$/'
+    - '/^b64 -S execve: (ok|not on this arch)$/'
+    - '/^b64 -S execveat: (ok|not on this arch)$/'
+    - '/^b32 -S execve: (ok|not on this arch)$/'
+    - '/^b32 -S execveat: (ok|not on this arch)$/'
+    - '/-C (euid!=uid|uid!=euid)/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.3.2
+      NIST800-53R5: AU-3
+  auditd_6_2_3_2_live:
+    title: 6.2.3.2 | Ensure actions as another user are always logged | running
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(auditctl -l)" || exit 1
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -E -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3" | grep -E -- '-C (euid!=uid|uid!=euid)' | grep -Eq -- '-F auid!=(unset|-1|4294967295)'; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in execve execveat; do f_chk "$l_arch" "$l_sc" '(.* )?(-k |-F key=)user_emulation[[:space:]]*$'; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- 'execve'
+      exit 0
+    exit-status: 0
+    stdout:
+    - '!/: missing$/'
+    - '/^b64 -S execve: (ok|not on this arch)$/'
+    - '/^b64 -S execveat: (ok|not on this arch)$/'
+    - '/^b32 -S execve: (ok|not on this arch)$/'
+    - '/^b32 -S execveat: (ok|not on this arch)$/'
+    - '/-C (euid!=uid|uid!=euid)/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.3.2
+      NIST800-53R5: AU-3
+  {{ end }}
+{{ end }}

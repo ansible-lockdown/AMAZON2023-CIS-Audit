@@ -2,33 +2,51 @@
 
 {{ if .Vars.amzn2023cis_level_2 }}
   {{ if .Vars.amzn2023cis_rule_3_1_2 }}
+    {{ if not .Vars.amzn2023cis_bluetooth_mask }}
+package:
+  cis_3_1_2_bluez_pkg:
+    title: 3.1.2 | Ensure bluetooth services are not in use | bluez not installed
+    skip: {{ .Vars.amzn2023cis_bluetooth_service }}
+    skip-reason: bluetooth is required, amzn2023cis_bluetooth_service is true
+    name: bluez
+    installed: false
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 3.1.2
+      NIST800-53R5: CM-7
+    {{ end }}
+    {{ if .Vars.amzn2023cis_bluetooth_mask }}
 command:
-  dccp_disabled:
-    title: 3.1.2 | Ensure DCCP is disabled | modprobe
+  cis_3_1_2_bluetooth_masked:
+    title: 3.1.2 | Ensure bluetooth services are not in use | bluez not installed or bluetooth.service not enabled and inactive
+    skip: {{ .Vars.amzn2023cis_bluetooth_service }}
+    skip-reason: bluetooth is required, amzn2023cis_bluetooth_service is true
+    exec: |
+      l_pkgs=""
+      for l_pkg in bluez; do
+        rpm -q "$l_pkg" >/dev/null 2>&1 && l_pkgs="$l_pkgs $l_pkg"
+      done
+      if [ -n "$l_pkgs" ]; then
+        for l_unit in bluetooth.service; do
+          systemctl is-enabled "$l_unit" 2>/dev/null | grep -q 'enabled' && echo "enabled: $l_unit"
+          systemctl is-active --quiet "$l_unit" && echo "active: $l_unit"
+        done
+        echo "units_checked"
+      else
+        echo "not_installed"
+      fi
     exit-status: 0
-    exec: "modprobe -n -v dccp | grep -E '(dccp|install)'"
     stdout:
-    - install /bin/true
+    - '/^(not_installed|units_checked)$/'
+    - '!/^(enabled|active): /'
     meta:
       server: 2
       workstation: NA
-      CIS_ID: 3.1.2
-      NISTSP800-53-R5:
-      - SI-4
-      - CM-7
-file:
-  blacklist_dccp:
-    title: 3.1.2 | Ensure DCCP is disabled | blacklist
-    exists: true
-    path: /etc/modprobe.d/blacklist.conf
-    contents:
-    - '/^blacklist dccp/'
-    meta:
-      server: 2
-      workstation: NA
-      CIS_ID: 3.1.2
-      NISTSP800-53-R5:
-      - SI-4
-      - CM-7
+      CIS_ID:
+      - 3.1.2
+      NIST800-53R5: CM-7
+    {{ end }}
   {{ end }}
 {{ end }}

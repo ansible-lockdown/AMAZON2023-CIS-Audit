@@ -1,0 +1,37 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_1_5_5 }}
+kernel-param:
+  kernel.kptr_restrict:
+    title: 1.5.5 | Ensure kernel.kptr_restrict is configured | running
+    value:
+      match-regexp: '^(1|2)$'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.5.5
+      NIST800-53R5: CM-6
+      CCI:
+      - CCI-000366
+command:
+  kernel_kptr_restrict_persistent:
+    title: 1.5.5 | Ensure kernel.kptr_restrict is configured | effective persistent setting
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?kernel(\.|/)kptr_restrict\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "kernel.kptr_restrict=$l_value"
+    exit-status: 0
+    stdout:
+    - '/^kernel\.kptr_restrict=(1|2)$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.5.5
+      NIST800-53R5: CM-6
+      CCI:
+      - CCI-000366
+  {{ end }}
+{{ end }}

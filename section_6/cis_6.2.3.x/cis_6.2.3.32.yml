@@ -1,0 +1,77 @@
+---
+
+{{ if .Vars.amzn2023cis_level_2 }}
+  {{ if .Vars.amzn2023cis_rule_6_2_3_32 }}
+command:
+  auditd_6_2_3_32_cnf:
+    title: 6.2.3.32 | Ensure kernel "init_module" and "finit_module" loading unloading and modification is collected | conf check
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(cat /etc/audit/rules.d/*.rules 2>/dev/null)"
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3"; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in init_module finit_module; do f_chk "$l_arch" "$l_sc" '(.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)kernel_modules[[:space:]]*$'; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- 'init_module'
+      exit 0
+    exit-status: 0
+    stdout:
+    - '!/: missing$/'
+    - '/^b64 -S init_module: (ok|not on this arch)$/'
+    - '/^b64 -S finit_module: (ok|not on this arch)$/'
+    - '/^b32 -S init_module: (ok|not on this arch)$/'
+    - '/^b32 -S finit_module: (ok|not on this arch)$/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.3.32
+      NIST800-53R5:
+      - AU-3
+      - CM-6
+  auditd_6_2_3_32_live:
+    title: 6.2.3.32 | Ensure kernel "init_module" and "finit_module" loading unloading and modification is collected | running
+    exec: |
+      l_scs="$(ausyscall --dump 2>/dev/null | awk '{print $2}')"
+      [ -n "$l_scs" ] || { echo "ausyscall: no syscall table"; exit 1; }
+      l_rules="$(auditctl -l)" || exit 1
+      f_chk() {
+        if ! printf '%s\n' "$l_scs" | grep -qx -- "$2"; then
+          echo "$1 -S $2${4:+ $4}: not on this arch"
+        elif printf '%s\n' "$l_rules" | grep -Eq -- "^[[:space:]]*-a (always,exit|exit,always) -F arch=$1 (.* )?-S ([^ ]+,)?$2(,[^ ]+)? $3"; then
+          echo "$1 -S $2${4:+ $4}: ok"
+        else
+          echo "$1 -S $2${4:+ $4}: missing"
+        fi
+      }
+      for l_arch in b64 b32; do
+        for l_sc in init_module finit_module; do f_chk "$l_arch" "$l_sc" '(.* )?-F auid>=1000 -F auid!=(unset|-1|4294967295) (-k |-F key=)kernel_modules[[:space:]]*$'; done
+      done
+      printf '%s\n' "$l_rules" | grep -P -- 'init_module'
+      exit 0
+    exit-status: 0
+    stdout:
+    - '!/: missing$/'
+    - '/^b64 -S init_module: (ok|not on this arch)$/'
+    - '/^b64 -S finit_module: (ok|not on this arch)$/'
+    - '/^b32 -S init_module: (ok|not on this arch)$/'
+    - '/^b32 -S finit_module: (ok|not on this arch)$/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.3.32
+      NIST800-53R5:
+      - AU-3
+      - CM-6
+  {{ end }}
+{{ end }}

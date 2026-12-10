@@ -1,0 +1,52 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_2_1_9 }}
+    {{ if not .Vars.amzn2023cis_print_mask }}
+package:
+  cis_2_1_9_cups_pkg:
+    title: 2.1.9 | Ensure print server services are not in use | cups not installed
+    skip: {{ .Vars.amzn2023cis_print_server }}
+    skip-reason: a print server is required, amzn2023cis_print_server is true
+    name: cups
+    installed: false
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 2.1.9
+      NIST800-53R5: CM-7
+    {{ end }}
+    {{ if .Vars.amzn2023cis_print_mask }}
+command:
+  cis_2_1_9_cups_masked:
+    title: 2.1.9 | Ensure print server services are not in use | cups not installed or cups.socket and cups.service not enabled and inactive
+    skip: {{ .Vars.amzn2023cis_print_server }}
+    skip-reason: a print server is required, amzn2023cis_print_server is true
+    exec: |
+      l_pkgs=""
+      for l_pkg in cups; do
+        rpm -q "$l_pkg" >/dev/null 2>&1 && l_pkgs="$l_pkgs $l_pkg"
+      done
+      if [ -n "$l_pkgs" ]; then
+        for l_unit in cups.socket cups.service; do
+          systemctl is-enabled "$l_unit" 2>/dev/null | grep -q 'enabled' && echo "enabled: $l_unit"
+          systemctl is-active --quiet "$l_unit" && echo "active: $l_unit"
+        done
+        echo "units_checked"
+      else
+        echo "not_installed"
+      fi
+    exit-status: 0
+    stdout:
+    - '/^(not_installed|units_checked)$/'
+    - '!/^(enabled|active): /'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 2.1.9
+      NIST800-53R5: CM-7
+    {{ end }}
+  {{ end }}
+{{ end }}

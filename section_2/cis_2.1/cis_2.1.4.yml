@@ -1,0 +1,52 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_2_1_4 }}
+    {{ if not .Vars.amzn2023cis_dnsmasq_mask }}
+package:
+  cis_2_1_4_dnsmasq_pkg:
+    title: 2.1.4 | Ensure dnsmasq services are not in use | dnsmasq not installed
+    skip: {{ .Vars.amzn2023cis_dnsmasq_server }}
+    skip-reason: dnsmasq is required, amzn2023cis_dnsmasq_server is true
+    name: dnsmasq
+    installed: false
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 2.1.4
+      NIST800-53R5: CM-7
+    {{ end }}
+    {{ if .Vars.amzn2023cis_dnsmasq_mask }}
+command:
+  cis_2_1_4_dnsmasq_masked:
+    title: 2.1.4 | Ensure dnsmasq services are not in use | dnsmasq not installed or dnsmasq.service not enabled and inactive
+    skip: {{ .Vars.amzn2023cis_dnsmasq_server }}
+    skip-reason: dnsmasq is required, amzn2023cis_dnsmasq_server is true
+    exec: |
+      l_pkgs=""
+      for l_pkg in dnsmasq; do
+        rpm -q "$l_pkg" >/dev/null 2>&1 && l_pkgs="$l_pkgs $l_pkg"
+      done
+      if [ -n "$l_pkgs" ]; then
+        for l_unit in dnsmasq.service; do
+          systemctl is-enabled "$l_unit" 2>/dev/null | grep -q 'enabled' && echo "enabled: $l_unit"
+          systemctl is-active --quiet "$l_unit" && echo "active: $l_unit"
+        done
+        echo "units_checked"
+      else
+        echo "not_installed"
+      fi
+    exit-status: 0
+    stdout:
+    - '/^(not_installed|units_checked)$/'
+    - '!/^(enabled|active): /'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 2.1.4
+      NIST800-53R5: CM-7
+    {{ end }}
+  {{ end }}
+{{ end }}

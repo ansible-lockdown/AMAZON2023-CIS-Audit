@@ -1,0 +1,42 @@
+---
+
+{{ if .Vars.amzn2023cis_level_1 }}
+  {{ if .Vars.amzn2023cis_rule_1_5_4 }}
+kernel-param:
+  kernel.dmesg_restrict:
+    title: 1.5.4 | Ensure kernel.dmesg_restrict is configured | running
+    value: '1'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.5.4
+      NIST800-53R5:
+      - SC-2
+      - SC-4
+      CCI:
+      - CCI-001082
+      - CCI-001090
+command:
+  kernel_dmesg_restrict_persistent:
+    title: 1.5.4 | Ensure kernel.dmesg_restrict is configured | effective persistent setting
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?kernel(\.|/)dmesg_restrict\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "kernel.dmesg_restrict=$l_value"
+    exit-status: 0
+    stdout:
+    - '/^kernel\.dmesg_restrict=1$/'
+    meta:
+      server: 1
+      workstation: NA
+      CIS_ID:
+      - 1.5.4
+      NIST800-53R5:
+      - SC-2
+      - SC-4
+      CCI:
+      - CCI-001082
+      - CCI-001090
+  {{ end }}
+{{ end }}

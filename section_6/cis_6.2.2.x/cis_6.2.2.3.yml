@@ -1,0 +1,20 @@
+---
+
+{{ if .Vars.amzn2023cis_level_2 }}
+  {{ if .Vars.amzn2023cis_rule_6_2_2_3 }}
+command:
+  logs_full_auditd_conf:
+    title: 6.2.2.3 | Ensure system is disabled when audit logs are full
+    exec: grep -Pi -- '^\h*disk_(full|error)_action\h*=' /etc/audit/auditd.conf
+    exit-status: 0
+    stdout:
+    - '/(?i)^\s*disk_full_action\s*=\s*(halt|single)\b/'
+    - '/(?i)^\s*disk_error_action\s*=\s*(syslog|halt|single)\b/'
+    meta:
+      server: 2
+      workstation: NA
+      CIS_ID:
+      - 6.2.2.3
+      NIST800-53R5: AU-5
+  {{ end }}
+{{ end }}
